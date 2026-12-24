@@ -3,9 +3,15 @@ import axios from "axios";
 /**
  * backend 2 serveri uchun yagona axios nusxasi.
  * Manzilni `.env` dagi VITE_API_URL orqali o'zgartirish mumkin.
+ * VITE_API_URL to'liq API manzilini o'z ichiga oladi (oxirida /api).
  */
+const API_BASE_URL = (
+  import.meta.env.VITE_API_URL ||
+  "https://crm-project-five-psi.vercel.app/api"
+).replace(/\/+$/, "");
+
 const api = axios.create({
-  baseURL: "https://vercel.app",
+  baseURL: API_BASE_URL,
   timeout: 15000,
   headers: { "Content-Type": "application/json" },
 });

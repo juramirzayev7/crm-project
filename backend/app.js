@@ -21,7 +21,8 @@ const app = express();
 app.use(express.json());
 app.use(
   cors({
-    origin: true, // Localhost va Vercel frontend linklaridan keladigan so'rovlarga ruxsat beradi
+    // Localhost va Vercel frontend (https://crm-project-u7ny.vercel.app) so'rovlariga ruxsat beradi
+    origin: true,
     methods: ["GET", "POST", "PUT", "DELETE", "OPTIONS"],
     allowedHeaders: ["Content-Type", "Authorization"],
     credentials: true,
@@ -32,18 +33,6 @@ app.use(
 app.get("/", (req, res) => {
   res.send("Backend Vercel-da muvaffaqiyatli ishlamoqda!");
 });
-
-// Routes
-app.use("/api", courseRoutes);
-app.use("/api", teacherRoutes);
-app.use("/api", groupRoutes);
-app.use("/api", studentRoutes);
-app.use("/api", leadRoutes);
-app.use("/api", attendanceRoutes);
-app.use("/api", paymentRoutes);
-app.use("/api", authRoutes);
-
-setupSwagger(app);
 
 // Bazani ulash va birinchi marta jadvallarni/adminni yaratish (Vercel Serverless uchun xavfsiz usul)
 let isInitialized = false;
@@ -67,6 +56,18 @@ app.use(async (req, res, next) => {
       .json({ message: "Database connection error", error: err.message });
   }
 });
+
+// Routes
+app.use("/api", courseRoutes);
+app.use("/api", teacherRoutes);
+app.use("/api", groupRoutes);
+app.use("/api", studentRoutes);
+app.use("/api", leadRoutes);
+app.use("/api", attendanceRoutes);
+app.use("/api", paymentRoutes);
+app.use("/api", authRoutes);
+
+setupSwagger(app);
 
 // Lokal kompyuterda o'zingiz ishga tushirganingizda (npm start / nodemon) ishlaydi
 if (process.env.NODE_ENV !== "production") {
