@@ -166,7 +166,7 @@ export default function Login() {
               </span>
             </p>
             <p className="mt-2 border-t border-line pt-2 text-[11px] leading-4 text-muted">
-              Ma'lumotlar backend dan olinadi: http://localhost:3333/api
+              Ma'lumotlar backend dan olinadi: https://vercel.app
             </p>
           </div>
         </div>
