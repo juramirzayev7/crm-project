@@ -6,13 +6,20 @@ module.exports = (sequelize, DataTypes) => {
       student_id: { type: DataTypes.INTEGER, allowNull: false },
       group_id: { type: DataTypes.INTEGER, allowNull: false },
       date: { type: DataTypes.DATEONLY, allowNull: false },
-      status: { type: DataTypes.STRING, allowNull: false, defaultValue: "Keldi" },
+      status: {
+        type: DataTypes.STRING,
+        allowNull: false,
+        defaultValue: "Keldi",
+      },
     },
     { tableName: "attendances" },
   );
 
   Attendance.associate = (models) => {
-    Attendance.belongsTo(models.Student, { foreignKey: "student_id", as: "student" });
+    Attendance.belongsTo(models.Student, {
+      foreignKey: "student_id",
+      as: "student",
+    });
     Attendance.belongsTo(models.Group, { foreignKey: "group_id", as: "group" });
   };
 

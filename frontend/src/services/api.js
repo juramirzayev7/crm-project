@@ -6,8 +6,7 @@ import axios from "axios";
  * VITE_API_URL to'liq API manzilini o'z ichiga oladi (oxirida /api).
  */
 const API_BASE_URL = (
-  import.meta.env.VITE_API_URL ||
-  "https://crm-project-five-psi.vercel.app/api"
+  import.meta.env.VITE_API_URL || "https://crm-project-five-psi.vercel.app/api"
 ).replace(/\/+$/, "");
 
 const api = axios.create({

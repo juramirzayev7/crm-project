@@ -59,20 +59,27 @@ exports.login = async (req, res) => {
       return res.status(401).json({ error: "Email yoki parol noto'g'ri." });
     }
 
-    res.status(200).send({ token: createToken(user), user: toPublicUser(user) });
+    res
+      .status(200)
+      .send({ token: createToken(user), user: toPublicUser(user) });
   } catch (error) {
     res.status(500).send(error);
   }
 };
 
 exports.me = async (req, res) => {
-  const token = String(req.headers.authorization || "").replace(/^Bearer\s+/i, "");
+  const token = String(req.headers.authorization || "").replace(
+    /^Bearer\s+/i,
+    "",
+  );
   const data = verifyToken(token);
-  if (!data) return res.status(401).json({ error: "Sessiya tugagan. Qayta kiring." });
+  if (!data)
+    return res.status(401).json({ error: "Sessiya tugagan. Qayta kiring." });
 
   try {
     const user = await User.findByPk(data.id);
-    if (!user) return res.status(401).json({ error: "Foydalanuvchi topilmadi." });
+    if (!user)
+      return res.status(401).json({ error: "Foydalanuvchi topilmadi." });
     res.status(200).send({ user: toPublicUser(user) });
   } catch (error) {
     res.status(500).send(error);

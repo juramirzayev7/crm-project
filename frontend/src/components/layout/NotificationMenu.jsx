@@ -1,5 +1,4 @@
-import { useEffect, useRef, useState } from 'react'
-import { useLocation, useNavigate } from 'react-router-dom'
+import { useEffect, useRef, useState } from "react";
 import {
   LuBell,
   LuCheckCheck,
@@ -7,91 +6,93 @@ import {
   LuClipboardList,
   LuUserX,
   LuWallet,
-} from 'react-icons/lu'
-import { getErrorMessage } from '../../services/api'
-import { getNotifications } from '../../services/notificationService'
-import { formatShortDate } from '../../utils/format'
+} from "react-icons/lu";
+import { useLocation, useNavigate } from "react-router-dom";
+import { getErrorMessage } from "../../services/api";
+import { getNotifications } from "../../services/notificationService";
+import { formatShortDate } from "../../utils/format";
 
 const TYPE_STYLES = {
-  debt: { icon: LuCircleAlert, tone: 'bg-rose-50 text-rose-600' },
-  lead: { icon: LuClipboardList, tone: 'bg-sky-50 text-sky-600' },
-  absence: { icon: LuUserX, tone: 'bg-amber-50 text-amber-600' },
-  payment: { icon: LuWallet, tone: 'bg-emerald-50 text-emerald-600' },
-}
+  debt: { icon: LuCircleAlert, tone: "bg-rose-50 text-rose-600" },
+  lead: { icon: LuClipboardList, tone: "bg-sky-50 text-sky-600" },
+  absence: { icon: LuUserX, tone: "bg-amber-50 text-amber-600" },
+  payment: { icon: LuWallet, tone: "bg-emerald-50 text-emerald-600" },
+};
 
-const loadReadIds = () => []
-
+const loadReadIds = () => [];
 
 export default function NotificationMenu() {
-  const navigate = useNavigate()
-  const location = useLocation()
+  const navigate = useNavigate();
+  const location = useLocation();
 
-  const [open, setOpen] = useState(false)
-  const [items, setItems] = useState([])
-  const [loading, setLoading] = useState(true)
-  const [error, setError] = useState('')
-  const [readIds, setReadIds] = useState(loadReadIds)
+  const [open, setOpen] = useState(false);
+  const [items, setItems] = useState([]);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState("");
+  const [readIds, setReadIds] = useState(loadReadIds);
 
-  const rootRef = useRef(null)
+  const rootRef = useRef(null);
 
   const load = () => {
-    setLoading(true)
+    setLoading(true);
     getNotifications()
       .then((list) => {
-        setItems(list)
-        setError('')
+        setItems(list);
+        setError("");
       })
       .catch((err) => setError(getErrorMessage(err)))
-      .finally(() => setLoading(false))
-  }
+      .finally(() => setLoading(false));
+  };
 
   useEffect(() => {
-    load()
-  }, [])
+    load();
+  }, []);
 
   useEffect(() => {
-    if (!open) return undefined
+    if (!open) return undefined;
 
     const handleClick = (event) => {
-      if (!rootRef.current?.contains(event.target)) setOpen(false)
-    }
+      if (!rootRef.current?.contains(event.target)) setOpen(false);
+    };
     const handleKey = (event) => {
-      if (event.key === 'Escape') setOpen(false)
-    }
+      if (event.key === "Escape") setOpen(false);
+    };
 
-    document.addEventListener('mousedown', handleClick)
-    document.addEventListener('keydown', handleKey)
+    document.addEventListener("mousedown", handleClick);
+    document.addEventListener("keydown", handleKey);
 
     return () => {
-      document.removeEventListener('mousedown', handleClick)
-      document.removeEventListener('keydown', handleKey)
-    }
-  }, [open])
+      document.removeEventListener("mousedown", handleClick);
+      document.removeEventListener("keydown", handleKey);
+    };
+  }, [open]);
 
   useEffect(() => {
-    setOpen(false)
-  }, [location.pathname])
+    setOpen(false);
+  }, [location.pathname]);
 
   const saveReadIds = (ids) => {
-    setReadIds(ids)
-  }
+    setReadIds(ids);
+  };
 
-  const unreadCount = items.filter((item) => !readIds.includes(item.id)).length
+  const unreadCount = items.filter((item) => !readIds.includes(item.id)).length;
 
   const handleToggle = () => {
-    if (!open) load()
-    setOpen((prev) => !prev)
-  }
+    if (!open) load();
+    setOpen((prev) => !prev);
+  };
 
   const handleItemClick = (item) => {
-    if (!readIds.includes(item.id)) saveReadIds([...readIds, item.id])
-    setOpen(false)
-    navigate(item.to)
-  }
+    if (!readIds.includes(item.id)) saveReadIds([...readIds, item.id]);
+    setOpen(false);
+    navigate(item.to);
+  };
 
   const handleMarkAll = () => {
-    saveReadIds(Array.from(new Set([...readIds, ...items.map((item) => item.id)])))
-  }
+    saveReadIds(
+      Array.from(new Set([...readIds, ...items.map((item) => item.id)])),
+    );
+  };
 
   return (
     <div className="relative" ref={rootRef}>
@@ -118,9 +119,13 @@ export default function NotificationMenu() {
         >
           <div className="flex items-center justify-between border-b border-line px-3.5 py-3">
             <div>
-              <p className="text-[12.5px] font-semibold text-ink">Bildirishnomalar</p>
+              <p className="text-[12.5px] font-semibold text-ink">
+                Bildirishnomalar
+              </p>
               <p className="mt-0.5 text-[11px] text-muted">
-                {unreadCount > 0 ? `${unreadCount} ta yangi` : "Hammasi o'qilgan"}
+                {unreadCount > 0
+                  ? `${unreadCount} ta yangi`
+                  : "Hammasi o'qilgan"}
               </p>
             </div>
             <button
@@ -138,7 +143,10 @@ export default function NotificationMenu() {
             {loading ? (
               <div className="space-y-2 p-3">
                 {Array.from({ length: 3 }).map((_, index) => (
-                  <div key={index} className="h-12 animate-pulse rounded-lg bg-canvas" />
+                  <div
+                    key={index}
+                    className="h-12 animate-pulse rounded-lg bg-canvas"
+                  />
                 ))}
               </div>
             ) : null}
@@ -152,9 +160,12 @@ export default function NotificationMenu() {
             {!loading && !error && items.length === 0 ? (
               <div className="px-3.5 py-8 text-center">
                 <LuBell className="mx-auto size-5 text-subtle" />
-                <p className="mt-2 text-[12px] font-medium text-ink">Bildirishnoma yo&apos;q</p>
+                <p className="mt-2 text-[12px] font-medium text-ink">
+                  Bildirishnoma yo&apos;q
+                </p>
                 <p className="mt-0.5 text-[11px] leading-5 text-muted">
-                  Yangi murojaat, qarzdor o&apos;quvchi yoki davomat chiqsa shu yerda ko&apos;rinadi.
+                  Yangi murojaat, qarzdor o&apos;quvchi yoki davomat chiqsa shu
+                  yerda ko&apos;rinadi.
                 </p>
               </div>
             ) : null}
@@ -164,10 +175,10 @@ export default function NotificationMenu() {
                 {items.map((item) => {
                   const style = TYPE_STYLES[item.type] ?? {
                     icon: LuBell,
-                    tone: 'bg-canvas text-muted',
-                  }
-                  const Icon = style.icon
-                  const isUnread = !readIds.includes(item.id)
+                    tone: "bg-canvas text-muted",
+                  };
+                  const Icon = style.icon;
+                  const isUnread = !readIds.includes(item.id);
 
                   return (
                     <li key={item.id}>
@@ -200,7 +211,7 @@ export default function NotificationMenu() {
                         </span>
                       </button>
                     </li>
-                  )
+                  );
                 })}
               </ul>
             ) : null}
@@ -208,5 +219,5 @@ export default function NotificationMenu() {
         </div>
       ) : null}
     </div>
-  )
+  );
 }

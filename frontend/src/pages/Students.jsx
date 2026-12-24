@@ -1,89 +1,113 @@
-import { useEffect, useState } from 'react'
-import { LuDownload, LuPencil, LuPlus, LuTrash2, LuUserCheck } from 'react-icons/lu'
-import ConfirmDeleteModal from '../components/common/ConfirmDeleteModal'
-import DataTable from '../components/common/DataTable'
-import ErrorNotice from '../components/common/ErrorNotice'
-import FilterTabs from '../components/common/FilterTabs'
-import FormField from '../components/common/FormField'
-import Modal from '../components/common/Modal'
-import PageHeader from '../components/common/PageHeader'
-import PersonAvatar from '../components/common/PersonAvatar'
-import SearchInput from '../components/common/SearchInput'
-import Select from '../components/common/Select'
-import StatusBadge from '../components/common/StatusBadge'
-import useDebounce from '../hooks/useDebounce'
-import useList from '../hooks/useList'
-import { getErrorMessage } from '../services/api'
-import * as groupService from '../services/groupService'
-import * as studentService from '../services/studentService'
-import { downloadCsv, todayStamp } from '../utils/exportCsv'
-import { formatShortDate, formatSum } from '../utils/format'
-import { PAYMENT_TABS, countByPaymentTab, isDebtor, matchesPaymentTab } from '../utils/paymentStatus'
+import { useEffect, useState } from "react";
+import {
+  LuDownload,
+  LuPencil,
+  LuPlus,
+  LuTrash2,
+  LuUserCheck,
+} from "react-icons/lu";
+import ConfirmDeleteModal from "../components/common/ConfirmDeleteModal";
+import DataTable from "../components/common/DataTable";
+import ErrorNotice from "../components/common/ErrorNotice";
+import FilterTabs from "../components/common/FilterTabs";
+import FormField from "../components/common/FormField";
+import Modal from "../components/common/Modal";
+import PageHeader from "../components/common/PageHeader";
+import PersonAvatar from "../components/common/PersonAvatar";
+import SearchInput from "../components/common/SearchInput";
+import Select from "../components/common/Select";
+import StatusBadge from "../components/common/StatusBadge";
+import useDebounce from "../hooks/useDebounce";
+import useList from "../hooks/useList";
+import { getErrorMessage } from "../services/api";
+import * as groupService from "../services/groupService";
+import * as studentService from "../services/studentService";
+import { downloadCsv, todayStamp } from "../utils/exportCsv";
+import { formatShortDate, formatSum } from "../utils/format";
+import {
+  PAYMENT_TABS,
+  countByPaymentTab,
+  isDebtor,
+  matchesPaymentTab,
+} from "../utils/paymentStatus";
 
-const emptyForm = { full_name: '', phone: '', group_id: '', balance: '', status: 'Faol' }
-const STATUSES = ['Faol', 'Qarzdor', "Ta'tilda", 'Bitirgan']
+const emptyForm = {
+  full_name: "",
+  phone: "",
+  group_id: "",
+  balance: "",
+  status: "Faol",
+};
+const STATUSES = ["Faol", "Qarzdor", "Ta'tilda", "Bitirgan"];
 
 export default function Students() {
-  const [search, setSearch] = useState('')
-  const debouncedSearch = useDebounce(search)
-  const [statusFilter, setStatusFilter] = useState('all')
-  const [groupFilter, setGroupFilter] = useState('all')
-  const [paymentTab, setPaymentTab] = useState('all')
+  const [search, setSearch] = useState("");
+  const debouncedSearch = useDebounce(search);
+  const [statusFilter, setStatusFilter] = useState("all");
+  const [groupFilter, setGroupFilter] = useState("all");
+  const [paymentTab, setPaymentTab] = useState("all");
 
   const { rows, loading, error, reload } = useList(studentService, {
     search: debouncedSearch,
     status: statusFilter,
     group_id: groupFilter,
-  })
+  });
 
-  const [groups, setGroups] = useState([])
-  const [actionError, setActionError] = useState('')
-  const [modalOpen, setModalOpen] = useState(false)
-  const [editing, setEditing] = useState(null)
-  const [form, setForm] = useState(emptyForm)
-  const [formError, setFormError] = useState('')
-  const [saving, setSaving] = useState(false)
-  const [deleteTarget, setDeleteTarget] = useState(null)
-  const [deleting, setDeleting] = useState(false)
+  const [groups, setGroups] = useState([]);
+  const [actionError, setActionError] = useState("");
+  const [modalOpen, setModalOpen] = useState(false);
+  const [editing, setEditing] = useState(null);
+  const [form, setForm] = useState(emptyForm);
+  const [formError, setFormError] = useState("");
+  const [saving, setSaving] = useState(false);
+  const [deleteTarget, setDeleteTarget] = useState(null);
+  const [deleting, setDeleting] = useState(false);
 
   useEffect(() => {
     groupService
       .getAll()
       .then(setGroups)
-      .catch(() => setGroups([]))
-  }, [])
+      .catch(() => setGroups([]));
+  }, []);
 
   const openCreate = () => {
-    setEditing(null)
-    setForm(emptyForm)
-    setFormError('')
-    setModalOpen(true)
-  }
+    setEditing(null);
+    setForm(emptyForm);
+    setFormError("");
+    setModalOpen(true);
+  };
 
   const openEdit = (row) => {
-    setEditing(row)
+    setEditing(row);
     setForm({
-      full_name: row.full_name ?? '',
-      phone: row.phone ?? '',
-      group_id: row.group_id ?? '',
-      balance: row.balance ?? '',
-      status: row.status ?? 'Faol',
-    })
-    setFormError('')
-    setModalOpen(true)
-  }
+      full_name: row.full_name ?? "",
+      phone: row.phone ?? "",
+      group_id: row.group_id ?? "",
+      balance: row.balance ?? "",
+      status: row.status ?? "Faol",
+    });
+    setFormError("");
+    setModalOpen(true);
+  };
 
   const handleChange = (event) => {
-    const { name, value } = event.target
-    setForm((prev) => ({ ...prev, [name]: value }))
-  }
+    const { name, value } = event.target;
+    setForm((prev) => ({ ...prev, [name]: value }));
+  };
 
   const handleSubmit = async (event) => {
-    event.preventDefault()
+    event.preventDefault();
 
-    if (!form.full_name.trim() || !form.phone.trim() || !form.group_id || !form.balance) {
-      setFormError("Majburiy maydonlarni to'ldiring: full_name, phone, group_id, balance.")
-      return
+    if (
+      !form.full_name.trim() ||
+      !form.phone.trim() ||
+      !form.group_id ||
+      !form.balance
+    ) {
+      setFormError(
+        "Majburiy maydonlarni to'ldiring: full_name, phone, group_id, balance.",
+      );
+      return;
     }
 
     const payload = {
@@ -92,68 +116,77 @@ export default function Students() {
       group_id: Number(form.group_id),
       balance: Number(form.balance),
       status: form.status,
-    }
+    };
 
-    setSaving(true)
-    setFormError('')
+    setSaving(true);
+    setFormError("");
 
     try {
-      if (editing) await studentService.update(editing.id, payload)
-      else await studentService.create(payload)
+      if (editing) await studentService.update(editing.id, payload);
+      else await studentService.create(payload);
 
-      setModalOpen(false)
-      await reload()
+      setModalOpen(false);
+      await reload();
     } catch (err) {
-      setFormError(getErrorMessage(err))
+      setFormError(getErrorMessage(err));
     } finally {
-      setSaving(false)
+      setSaving(false);
     }
-  }
+  };
 
   const handleDelete = async () => {
-    setDeleting(true)
-    setActionError('')
+    setDeleting(true);
+    setActionError("");
 
     try {
-      await studentService.remove(deleteTarget.id)
-      setDeleteTarget(null)
-      await reload()
+      await studentService.remove(deleteTarget.id);
+      setDeleteTarget(null);
+      await reload();
     } catch (err) {
-      setActionError(getErrorMessage(err))
+      setActionError(getErrorMessage(err));
     } finally {
-      setDeleting(false)
+      setDeleting(false);
     }
-  }
+  };
 
-  const tabRows = rows.filter((row) => matchesPaymentTab(row, paymentTab))
+  const tabRows = rows.filter((row) => matchesPaymentTab(row, paymentTab));
 
   const tabs = PAYMENT_TABS.map((tab) => ({
     ...tab,
     count: countByPaymentTab(rows, tab.value),
-  }))
+  }));
 
   const handleExport = () => {
     downloadCsv({
       filename: `oquvchilar-${todayStamp()}.csv`,
       columns: [
-        { header: 'ID', key: 'id' },
-        { header: 'F.I.Sh.', key: 'full_name' },
-        { header: 'Telefon', key: 'phone' },
-        { header: 'Guruh', value: (row) => row.group?.name ?? '' },
-        { header: "O'qituvchi", value: (row) => row.group?.teacher?.full_name ?? '' },
+        { header: "ID", key: "id" },
+        { header: "F.I.Sh.", key: "full_name" },
+        { header: "Telefon", key: "phone" },
+        { header: "Guruh", value: (row) => row.group?.name ?? "" },
+        {
+          header: "O'qituvchi",
+          value: (row) => row.group?.teacher?.full_name ?? "",
+        },
         { header: "Balans (so'm)", value: (row) => Number(row.balance ?? 0) },
-        { header: "To'lov holati", value: (row) => (isDebtor(row) ? 'Qarzdor' : "To'langan") },
-        { header: "Qo'shilgan sana", value: (row) => formatShortDate(row.createdAt) },
+        {
+          header: "To'lov holati",
+          value: (row) => (isDebtor(row) ? "Qarzdor" : "To'langan"),
+        },
+        {
+          header: "Qo'shilgan sana",
+          value: (row) => formatShortDate(row.createdAt),
+        },
       ],
       rows: tabRows,
-    })
-  }
+    });
+  };
 
   const columns = [
-    { key: 'id', header: 'id', width: 64 },
+    { key: "id", header: "id", width: 64 },
     {
-      key: 'full_name',
-      header: 'full_name',
+      key: "full_name",
+      header: "full_name",
       render: (row) => (
         <span className="inline-flex items-center gap-2.5">
           <PersonAvatar id={row.id} name={row.full_name} />
@@ -161,34 +194,38 @@ export default function Students() {
         </span>
       ),
     },
-    { key: 'phone', header: 'phone' },
+    { key: "phone", header: "phone" },
     {
-      key: 'group_id',
-      header: 'group_id',
+      key: "group_id",
+      header: "group_id",
       render: (row) => (
         <div>
-          <p className="text-ink">{row.group?.name ?? '—'}</p>
-          <p className="mt-0.5 text-[11.5px] text-muted">ID: {row.group_id ?? '—'}</p>
+          <p className="text-ink">{row.group?.name ?? "—"}</p>
+          <p className="mt-0.5 text-[11.5px] text-muted">
+            ID: {row.group_id ?? "—"}
+          </p>
         </div>
       ),
     },
     {
-      key: 'balance',
-      header: 'balance',
-      align: 'right',
+      key: "balance",
+      header: "balance",
+      align: "right",
       render: (row) => (
-        <span className="font-medium whitespace-nowrap text-ink">{formatSum(row.balance)}</span>
+        <span className="font-medium whitespace-nowrap text-ink">
+          {formatSum(row.balance)}
+        </span>
       ),
     },
     {
-      key: 'status',
-      header: 'status',
+      key: "status",
+      header: "status",
       render: (row) => <StatusBadge status={row.status} />,
     },
     {
-      key: 'actions',
-      header: '',
-      align: 'right',
+      key: "actions",
+      header: "",
+      align: "right",
       render: (row) => (
         <div className="flex justify-end gap-1">
           <button
@@ -212,7 +249,7 @@ export default function Students() {
         </div>
       ),
     },
-  ]
+  ];
 
   return (
     <>
@@ -280,7 +317,9 @@ export default function Students() {
         </Select>
       </div>
 
-      {actionError ? <ErrorNotice message={actionError} className="mb-4" /> : null}
+      {actionError ? (
+        <ErrorNotice message={actionError} className="mb-4" />
+      ) : null}
       {error ? <ErrorNotice message={error} className="mb-4" /> : null}
 
       <DataTable
@@ -300,7 +339,9 @@ export default function Students() {
           </button>
         }
         footer={
-          <span className="text-[11.5px] text-muted">Jami: {tabRows.length} ta yozuv</span>
+          <span className="text-[11.5px] text-muted">
+            Jami: {tabRows.length} ta yozuv
+          </span>
         }
       />
 
@@ -324,14 +365,24 @@ export default function Students() {
               disabled={saving}
               className="inline-flex h-9 items-center justify-center rounded-lg bg-brand px-3.5 text-[13px] font-medium text-white transition hover:bg-brand-dark disabled:opacity-70"
             >
-              {saving ? 'Saqlanmoqda...' : 'Saqlash'}
+              {saving ? "Saqlanmoqda..." : "Saqlash"}
             </button>
           </>
         }
       >
-        <form id="student-form" onSubmit={handleSubmit} className="space-y-4" noValidate>
+        <form
+          id="student-form"
+          onSubmit={handleSubmit}
+          className="space-y-4"
+          noValidate
+        >
           <div className="grid gap-4 sm:grid-cols-2">
-            <FormField label="Ism familiya" htmlFor="full_name" required hint="full_name">
+            <FormField
+              label="Ism familiya"
+              htmlFor="full_name"
+              required
+              hint="full_name"
+            >
               <input
                 id="full_name"
                 name="full_name"
@@ -351,7 +402,12 @@ export default function Students() {
                 className="field-base"
               />
             </FormField>
-            <FormField label="Guruh" htmlFor="group_id" required hint="group_id">
+            <FormField
+              label="Guruh"
+              htmlFor="group_id"
+              required
+              hint="group_id"
+            >
               <Select
                 id="group_id"
                 name="group_id"
@@ -410,10 +466,10 @@ export default function Students() {
         onClose={() => setDeleteTarget(null)}
         onConfirm={handleDelete}
         loading={deleting}
-        name={deleteTarget?.full_name ?? ''}
+        name={deleteTarget?.full_name ?? ""}
         title="O'quvchini o'chirish"
         description="O'quvchi o'chiriladi. Unga bog'langan davomat va to'lovlar ham o'chishi mumkin."
       />
     </>
-  )
+  );
 }

@@ -14,9 +14,15 @@ module.exports = (sequelize, DataTypes) => {
 
   Group.associate = (models) => {
     Group.belongsTo(models.Course, { foreignKey: "course_id", as: "course" });
-    Group.belongsTo(models.Teacher, { foreignKey: "teacher_id", as: "teacher" });
+    Group.belongsTo(models.Teacher, {
+      foreignKey: "teacher_id",
+      as: "teacher",
+    });
     Group.hasMany(models.Student, { foreignKey: "group_id", as: "students" });
-    Group.hasMany(models.Attendance, { foreignKey: "group_id", as: "attendances" });
+    Group.hasMany(models.Attendance, {
+      foreignKey: "group_id",
+      as: "attendances",
+    });
     Group.hasMany(models.Payment, { foreignKey: "group_id", as: "payments" });
   };
 

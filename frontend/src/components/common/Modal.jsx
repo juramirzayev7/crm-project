@@ -1,12 +1,12 @@
-import { useEffect } from 'react'
-import { createPortal } from 'react-dom'
-import { LuX } from 'react-icons/lu'
+import { useEffect } from "react";
+import { createPortal } from "react-dom";
+import { LuX } from "react-icons/lu";
 
 const SIZES = {
-  sm: 'max-w-md',
-  md: 'max-w-xl',
-  lg: 'max-w-3xl',
-}
+  sm: "max-w-md",
+  md: "max-w-xl",
+  lg: "max-w-3xl",
+};
 
 /**
  * Umumiy modal oyna. Escape bilan yopiladi, fon scroll bloklanadi.
@@ -18,26 +18,26 @@ export default function Modal({
   description,
   children,
   footer,
-  size = 'md',
+  size = "md",
 }) {
   useEffect(() => {
-    if (!open) return undefined
+    if (!open) return undefined;
 
     const handleKey = (event) => {
-      if (event.key === 'Escape') onClose?.()
-    }
+      if (event.key === "Escape") onClose?.();
+    };
 
-    const previousOverflow = document.body.style.overflow
-    document.body.style.overflow = 'hidden'
-    document.addEventListener('keydown', handleKey)
+    const previousOverflow = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
+    document.addEventListener("keydown", handleKey);
 
     return () => {
-      document.body.style.overflow = previousOverflow
-      document.removeEventListener('keydown', handleKey)
-    }
-  }, [open, onClose])
+      document.body.style.overflow = previousOverflow;
+      document.removeEventListener("keydown", handleKey);
+    };
+  }, [open, onClose]);
 
-  if (!open) return null
+  if (!open) return null;
 
   return createPortal(
     <div className="fixed inset-0 z-50 flex items-end justify-center p-0 sm:items-center sm:p-4">
@@ -55,9 +55,13 @@ export default function Modal({
       >
         <header className="flex items-start justify-between gap-4 border-b border-line px-5 py-4">
           <div className="min-w-0">
-            <h2 className="text-[15px] font-semibold tracking-tight text-ink">{title}</h2>
+            <h2 className="text-[15px] font-semibold tracking-tight text-ink">
+              {title}
+            </h2>
             {description ? (
-              <p className="mt-0.5 text-[13px] leading-5 text-muted">{description}</p>
+              <p className="mt-0.5 text-[13px] leading-5 text-muted">
+                {description}
+              </p>
             ) : null}
           </div>
           <button
@@ -70,7 +74,9 @@ export default function Modal({
           </button>
         </header>
 
-        <div className="min-h-0 flex-1 overflow-y-auto px-5 py-4">{children}</div>
+        <div className="min-h-0 flex-1 overflow-y-auto px-5 py-4">
+          {children}
+        </div>
 
         {footer ? (
           <footer className="flex flex-col-reverse gap-2 border-t border-line bg-canvas/60 px-5 py-3.5 sm:flex-row sm:justify-end">
@@ -80,5 +86,5 @@ export default function Modal({
       </div>
     </div>,
     document.body,
-  )
+  );
 }

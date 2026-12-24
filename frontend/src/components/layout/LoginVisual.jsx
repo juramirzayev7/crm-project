@@ -1,4 +1,4 @@
-import { images } from '../../config/appConfigImages'
+import { images } from "../../config/appConfigImages";
 
 /**
  * Login sahifasining o'ng ustuni: rasm, indigo overlay va motivatsion matn.
@@ -13,21 +13,21 @@ export default function LoginVisual() {
         loading="lazy"
         className="absolute inset-0 size-full object-cover"
         onError={(event) => {
-          event.currentTarget.style.display = 'none'
+          event.currentTarget.style.display = "none";
         }}
       />
       <div
         className="absolute inset-0"
         style={{
           backgroundImage:
-            'linear-gradient(180deg, rgba(49,46,129,0.55) 0%, rgba(49,46,129,0.78) 55%, rgba(30,27,75,0.92) 100%)',
+            "linear-gradient(180deg, rgba(49,46,129,0.55) 0%, rgba(49,46,129,0.78) 55%, rgba(30,27,75,0.92) 100%)",
         }}
       />
       <div
         className="pointer-events-none absolute inset-0 opacity-70"
         style={{
           backgroundImage:
-            'radial-gradient(520px circle at 85% 15%, rgba(129,140,248,0.45), transparent 60%), radial-gradient(460px circle at 10% 90%, rgba(56,189,248,0.3), transparent 60%)',
+            "radial-gradient(520px circle at 85% 15%, rgba(129,140,248,0.45), transparent 60%), radial-gradient(460px circle at 10% 90%, rgba(56,189,248,0.3), transparent 60%)",
         }}
       />
 
@@ -37,8 +37,8 @@ export default function LoginVisual() {
             Har bir o&apos;quvchi — sizning keyingi muvaffaqiyat tarixingiz.
           </p>
           <p className="mt-3 text-[13.5px] leading-6 text-indigo-100/90">
-            Guruhlar, davomat, to&apos;lovlar va murojaatlar bir tizimda. Kuningizni
-            rejalashtirish osonroq bo&apos;ladi.
+            Guruhlar, davomat, to&apos;lovlar va murojaatlar bir tizimda.
+            Kuningizni rejalashtirish osonroq bo&apos;ladi.
           </p>
         </blockquote>
 
@@ -52,7 +52,7 @@ export default function LoginVisual() {
                 loading="lazy"
                 className="size-8 rounded-full object-cover ring-2 ring-[#312e81]"
                 onError={(event) => {
-                  event.currentTarget.style.display = 'none'
+                  event.currentTarget.style.display = "none";
                 }}
               />
             ))}
@@ -63,5 +63,5 @@ export default function LoginVisual() {
         </div>
       </div>
     </div>
-  )
+  );
 }

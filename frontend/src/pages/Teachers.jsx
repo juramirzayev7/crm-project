@@ -1,71 +1,86 @@
-import { useState } from 'react'
-import { LuPencil, LuPlus, LuTrash2, LuUsers } from 'react-icons/lu'
-import ConfirmDeleteModal from '../components/common/ConfirmDeleteModal'
-import PersonAvatar from '../components/common/PersonAvatar'
-import DataTable from '../components/common/DataTable'
-import ErrorNotice from '../components/common/ErrorNotice'
-import FormField from '../components/common/FormField'
-import Modal from '../components/common/Modal'
-import PageHeader from '../components/common/PageHeader'
-import SearchInput from '../components/common/SearchInput'
-import Select from '../components/common/Select'
-import useDebounce from '../hooks/useDebounce'
-import useList from '../hooks/useList'
-import { getErrorMessage } from '../services/api'
-import * as teacherService from '../services/teacherService'
+import { useState } from "react";
+import { LuPencil, LuPlus, LuTrash2, LuUsers } from "react-icons/lu";
+import ConfirmDeleteModal from "../components/common/ConfirmDeleteModal";
+import DataTable from "../components/common/DataTable";
+import ErrorNotice from "../components/common/ErrorNotice";
+import FormField from "../components/common/FormField";
+import Modal from "../components/common/Modal";
+import PageHeader from "../components/common/PageHeader";
+import PersonAvatar from "../components/common/PersonAvatar";
+import SearchInput from "../components/common/SearchInput";
+import Select from "../components/common/Select";
+import useDebounce from "../hooks/useDebounce";
+import useList from "../hooks/useList";
+import { getErrorMessage } from "../services/api";
+import * as teacherService from "../services/teacherService";
 
-const emptyForm = { full_name: '', phone: '', specialty: '', salary_percent: '' }
-const SPECIALTIES = ['Ingliz tili', 'Matematika', 'Rus tili', 'Dasturlash', 'Fizika', 'Kimyo', 'Biologiya']
+const emptyForm = {
+  full_name: "",
+  phone: "",
+  specialty: "",
+  salary_percent: "",
+};
+const SPECIALTIES = [
+  "Ingliz tili",
+  "Matematika",
+  "Rus tili",
+  "Dasturlash",
+  "Fizika",
+  "Kimyo",
+  "Biologiya",
+];
 
 export default function Teachers() {
-  const [search, setSearch] = useState('')
-  const debouncedSearch = useDebounce(search)
-  const [specialtyFilter, setSpecialtyFilter] = useState('all')
+  const [search, setSearch] = useState("");
+  const debouncedSearch = useDebounce(search);
+  const [specialtyFilter, setSpecialtyFilter] = useState("all");
 
   const { rows, loading, error, reload } = useList(teacherService, {
     search: debouncedSearch,
     specialty: specialtyFilter,
-  })
+  });
 
-  const [actionError, setActionError] = useState('')
-  const [modalOpen, setModalOpen] = useState(false)
-  const [editing, setEditing] = useState(null)
-  const [form, setForm] = useState(emptyForm)
-  const [formError, setFormError] = useState('')
-  const [saving, setSaving] = useState(false)
-  const [deleteTarget, setDeleteTarget] = useState(null)
-  const [deleting, setDeleting] = useState(false)
+  const [actionError, setActionError] = useState("");
+  const [modalOpen, setModalOpen] = useState(false);
+  const [editing, setEditing] = useState(null);
+  const [form, setForm] = useState(emptyForm);
+  const [formError, setFormError] = useState("");
+  const [saving, setSaving] = useState(false);
+  const [deleteTarget, setDeleteTarget] = useState(null);
+  const [deleting, setDeleting] = useState(false);
 
   const openCreate = () => {
-    setEditing(null)
-    setForm(emptyForm)
-    setFormError('')
-    setModalOpen(true)
-  }
+    setEditing(null);
+    setForm(emptyForm);
+    setFormError("");
+    setModalOpen(true);
+  };
 
   const openEdit = (row) => {
-    setEditing(row)
+    setEditing(row);
     setForm({
-      full_name: row.full_name ?? '',
-      phone: row.phone ?? '',
-      specialty: row.specialty ?? '',
-      salary_percent: row.salary_percent ?? '',
-    })
-    setFormError('')
-    setModalOpen(true)
-  }
+      full_name: row.full_name ?? "",
+      phone: row.phone ?? "",
+      specialty: row.specialty ?? "",
+      salary_percent: row.salary_percent ?? "",
+    });
+    setFormError("");
+    setModalOpen(true);
+  };
 
   const handleChange = (event) => {
-    const { name, value } = event.target
-    setForm((prev) => ({ ...prev, [name]: value }))
-  }
+    const { name, value } = event.target;
+    setForm((prev) => ({ ...prev, [name]: value }));
+  };
 
   const handleSubmit = async (event) => {
-    event.preventDefault()
+    event.preventDefault();
 
     if (!form.full_name.trim() || !form.phone.trim() || !form.salary_percent) {
-      setFormError("Majburiy maydonlarni to'ldiring: full_name, phone, salary_percent.")
-      return
+      setFormError(
+        "Majburiy maydonlarni to'ldiring: full_name, phone, salary_percent.",
+      );
+      return;
     }
 
     const payload = {
@@ -73,44 +88,44 @@ export default function Teachers() {
       phone: form.phone.trim(),
       specialty: form.specialty.trim(),
       salary_percent: Number(form.salary_percent),
-    }
+    };
 
-    setSaving(true)
-    setFormError('')
+    setSaving(true);
+    setFormError("");
 
     try {
-      if (editing) await teacherService.update(editing.id, payload)
-      else await teacherService.create(payload)
+      if (editing) await teacherService.update(editing.id, payload);
+      else await teacherService.create(payload);
 
-      setModalOpen(false)
-      await reload()
+      setModalOpen(false);
+      await reload();
     } catch (err) {
-      setFormError(getErrorMessage(err))
+      setFormError(getErrorMessage(err));
     } finally {
-      setSaving(false)
+      setSaving(false);
     }
-  }
+  };
 
   const handleDelete = async () => {
-    setDeleting(true)
-    setActionError('')
+    setDeleting(true);
+    setActionError("");
 
     try {
-      await teacherService.remove(deleteTarget.id)
-      setDeleteTarget(null)
-      await reload()
+      await teacherService.remove(deleteTarget.id);
+      setDeleteTarget(null);
+      await reload();
     } catch (err) {
-      setActionError(getErrorMessage(err))
+      setActionError(getErrorMessage(err));
     } finally {
-      setDeleting(false)
+      setDeleting(false);
     }
-  }
+  };
 
   const columns = [
-    { key: 'id', header: 'id', width: 64 },
+    { key: "id", header: "id", width: 64 },
     {
-      key: 'full_name',
-      header: 'full_name',
+      key: "full_name",
+      header: "full_name",
       render: (row) => (
         <span className="inline-flex items-center gap-2.5">
           <PersonAvatar id={row.id} name={row.full_name} />
@@ -118,11 +133,15 @@ export default function Teachers() {
         </span>
       ),
     },
-    { key: 'phone', header: 'phone' },
-    { key: 'specialty', header: 'specialty', render: (row) => row.specialty || '—' },
+    { key: "phone", header: "phone" },
     {
-      key: 'salary_percent',
-      header: 'salary_percent',
+      key: "specialty",
+      header: "specialty",
+      render: (row) => row.specialty || "—",
+    },
+    {
+      key: "salary_percent",
+      header: "salary_percent",
       render: (row) => (
         <span className="inline-flex items-center gap-1.5 whitespace-nowrap">
           {row.salary_percent}
@@ -131,9 +150,9 @@ export default function Teachers() {
       ),
     },
     {
-      key: 'actions',
-      header: '',
-      align: 'right',
+      key: "actions",
+      header: "",
+      align: "right",
       render: (row) => (
         <div className="flex justify-end gap-1">
           <button
@@ -157,7 +176,7 @@ export default function Teachers() {
         </div>
       ),
     },
-  ]
+  ];
 
   return (
     <>
@@ -198,7 +217,9 @@ export default function Teachers() {
         </Select>
       </div>
 
-      {actionError ? <ErrorNotice message={actionError} className="mb-4" /> : null}
+      {actionError ? (
+        <ErrorNotice message={actionError} className="mb-4" />
+      ) : null}
       {error ? <ErrorNotice message={error} className="mb-4" /> : null}
 
       <DataTable
@@ -218,14 +239,18 @@ export default function Teachers() {
           </button>
         }
         footer={
-          <span className="text-[11.5px] text-muted">Jami: {rows.length} ta yozuv</span>
+          <span className="text-[11.5px] text-muted">
+            Jami: {rows.length} ta yozuv
+          </span>
         }
       />
 
       <Modal
         open={modalOpen}
         onClose={() => setModalOpen(false)}
-        title={editing ? "O'qituvchini tahrirlash" : "Yangi o'qituvchi qo'shish"}
+        title={
+          editing ? "O'qituvchini tahrirlash" : "Yangi o'qituvchi qo'shish"
+        }
         description="Bu maydonlar backend 2 dagi teachers modeliga yuboriladi."
         footer={
           <>
@@ -242,14 +267,24 @@ export default function Teachers() {
               disabled={saving}
               className="inline-flex h-9 items-center justify-center rounded-lg bg-brand px-3.5 text-[13px] font-medium text-white transition hover:bg-brand-dark disabled:opacity-70"
             >
-              {saving ? 'Saqlanmoqda...' : 'Saqlash'}
+              {saving ? "Saqlanmoqda..." : "Saqlash"}
             </button>
           </>
         }
       >
-        <form id="teacher-form" onSubmit={handleSubmit} className="space-y-4" noValidate>
+        <form
+          id="teacher-form"
+          onSubmit={handleSubmit}
+          className="space-y-4"
+          noValidate
+        >
           <div className="grid gap-4 sm:grid-cols-2">
-            <FormField label="Ism familiya" htmlFor="full_name" required hint="full_name">
+            <FormField
+              label="Ism familiya"
+              htmlFor="full_name"
+              required
+              hint="full_name"
+            >
               <input
                 id="full_name"
                 name="full_name"
@@ -269,7 +304,11 @@ export default function Teachers() {
                 className="field-base"
               />
             </FormField>
-            <FormField label="Mutaxassislik" htmlFor="specialty" hint="specialty">
+            <FormField
+              label="Mutaxassislik"
+              htmlFor="specialty"
+              hint="specialty"
+            >
               <input
                 id="specialty"
                 name="specialty"
@@ -279,7 +318,12 @@ export default function Teachers() {
                 className="field-base"
               />
             </FormField>
-            <FormField label="Maosh foizi" htmlFor="salary_percent" required hint="salary_percent (%)">
+            <FormField
+              label="Maosh foizi"
+              htmlFor="salary_percent"
+              required
+              hint="salary_percent (%)"
+            >
               <input
                 id="salary_percent"
                 name="salary_percent"
@@ -304,10 +348,10 @@ export default function Teachers() {
         onClose={() => setDeleteTarget(null)}
         onConfirm={handleDelete}
         loading={deleting}
-        name={deleteTarget?.full_name ?? ''}
+        name={deleteTarget?.full_name ?? ""}
         title="O'qituvchini o'chirish"
         description="O'qituvchi o'chiriladi. Unga bog'langan guruhlar ham o'chishi mumkin."
       />
     </>
-  )
+  );
 }

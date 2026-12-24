@@ -1,5 +1,5 @@
-import { LuTriangleAlert } from 'react-icons/lu'
-import Modal from './Modal'
+import { LuTriangleAlert } from "react-icons/lu";
+import Modal from "./Modal";
 
 /**
  * O'chirishni tasdiqlash modali. `onConfirm` async bo'lishi mumkin.
@@ -49,15 +49,18 @@ export default function ConfirmDeleteModal({
           <p className="text-[13px] leading-6 text-ink">
             {name ? (
               <>
-                <span className="font-semibold">{name}</span> nomli yozuvni o'chirmoqchimisiz?
+                <span className="font-semibold">{name}</span> nomli yozuvni
+                o'chirmoqchimisiz?
               </>
             ) : (
               "Tanlangan yozuvni o'chirmoqchimisiz?"
             )}
           </p>
-          <p className="mt-1 text-[12.5px] leading-5 text-muted">{description}</p>
+          <p className="mt-1 text-[12.5px] leading-5 text-muted">
+            {description}
+          </p>
         </div>
       </div>
     </Modal>
-  )
+  );
 }

@@ -6,7 +6,11 @@ module.exports = (sequelize, DataTypes) => {
       full_name: { type: DataTypes.STRING, allowNull: false },
       phone: { type: DataTypes.STRING, allowNull: false },
       specialty: { type: DataTypes.STRING, allowNull: true },
-      salary_percent: { type: DataTypes.DECIMAL(5, 2), allowNull: false, defaultValue: 0 },
+      salary_percent: {
+        type: DataTypes.DECIMAL(5, 2),
+        allowNull: false,
+        defaultValue: 0,
+      },
     },
     { tableName: "teachers" },
   );

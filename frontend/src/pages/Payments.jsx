@@ -1,103 +1,116 @@
-import { useEffect, useState } from 'react'
-import { LuDownload, LuPencil, LuPlus, LuTrash2, LuWallet } from 'react-icons/lu'
-import ConfirmDeleteModal from '../components/common/ConfirmDeleteModal'
-import DataTable from '../components/common/DataTable'
-import ErrorNotice from '../components/common/ErrorNotice'
-import FilterTabs from '../components/common/FilterTabs'
-import FormField from '../components/common/FormField'
-import Modal from '../components/common/Modal'
-import PageHeader from '../components/common/PageHeader'
-import SearchInput from '../components/common/SearchInput'
-import Select from '../components/common/Select'
-import useDebounce from '../hooks/useDebounce'
-import useList from '../hooks/useList'
-import { getErrorMessage } from '../services/api'
-import * as groupService from '../services/groupService'
-import * as paymentService from '../services/paymentService'
-import * as studentService from '../services/studentService'
-import { downloadCsv, todayStamp } from '../utils/exportCsv'
-import { formatShortDate, formatSum } from '../utils/format'
-import { PAYMENT_TABS, countByPaymentTab, isDebtor, matchesPaymentTab } from '../utils/paymentStatus'
+import { useEffect, useState } from "react";
+import {
+  LuDownload,
+  LuPencil,
+  LuPlus,
+  LuTrash2,
+  LuWallet,
+} from "react-icons/lu";
+import ConfirmDeleteModal from "../components/common/ConfirmDeleteModal";
+import DataTable from "../components/common/DataTable";
+import ErrorNotice from "../components/common/ErrorNotice";
+import FilterTabs from "../components/common/FilterTabs";
+import FormField from "../components/common/FormField";
+import Modal from "../components/common/Modal";
+import PageHeader from "../components/common/PageHeader";
+import SearchInput from "../components/common/SearchInput";
+import Select from "../components/common/Select";
+import useDebounce from "../hooks/useDebounce";
+import useList from "../hooks/useList";
+import { getErrorMessage } from "../services/api";
+import * as groupService from "../services/groupService";
+import * as paymentService from "../services/paymentService";
+import * as studentService from "../services/studentService";
+import { downloadCsv, todayStamp } from "../utils/exportCsv";
+import { formatShortDate, formatSum } from "../utils/format";
+import {
+  PAYMENT_TABS,
+  countByPaymentTab,
+  isDebtor,
+  matchesPaymentTab,
+} from "../utils/paymentStatus";
 
 const emptyForm = {
-  student_id: '',
-  group_id: '',
-  amount: '',
-  payment_type: 'Naqd',
-  note: '',
-  date: '',
-}
-const PAYMENT_TYPES = ['Naqd', 'Karta', "O'tkazma", 'Click', 'Payme']
+  student_id: "",
+  group_id: "",
+  amount: "",
+  payment_type: "Naqd",
+  note: "",
+  date: "",
+};
+const PAYMENT_TYPES = ["Naqd", "Karta", "O'tkazma", "Click", "Payme"];
 
 export default function Payments() {
-  const [search, setSearch] = useState('')
-  const debouncedSearch = useDebounce(search)
-  const [studentFilter, setStudentFilter] = useState('all')
-  const [groupFilter, setGroupFilter] = useState('all')
-  const [typeFilter, setTypeFilter] = useState('all')
-  const [paymentTab, setPaymentTab] = useState('all')
+  const [search, setSearch] = useState("");
+  const debouncedSearch = useDebounce(search);
+  const [studentFilter, setStudentFilter] = useState("all");
+  const [groupFilter, setGroupFilter] = useState("all");
+  const [typeFilter, setTypeFilter] = useState("all");
+  const [paymentTab, setPaymentTab] = useState("all");
 
   const { rows, loading, error, reload } = useList(paymentService, {
     search: debouncedSearch,
     student_id: studentFilter,
     group_id: groupFilter,
     payment_type: typeFilter,
-  })
+  });
 
-  const [students, setStudents] = useState([])
-  const [groups, setGroups] = useState([])
-  const [actionError, setActionError] = useState('')
-  const [modalOpen, setModalOpen] = useState(false)
-  const [editing, setEditing] = useState(null)
-  const [form, setForm] = useState(emptyForm)
-  const [formError, setFormError] = useState('')
-  const [saving, setSaving] = useState(false)
-  const [deleteTarget, setDeleteTarget] = useState(null)
-  const [deleting, setDeleting] = useState(false)
+  const [students, setStudents] = useState([]);
+  const [groups, setGroups] = useState([]);
+  const [actionError, setActionError] = useState("");
+  const [modalOpen, setModalOpen] = useState(false);
+  const [editing, setEditing] = useState(null);
+  const [form, setForm] = useState(emptyForm);
+  const [formError, setFormError] = useState("");
+  const [saving, setSaving] = useState(false);
+  const [deleteTarget, setDeleteTarget] = useState(null);
+  const [deleting, setDeleting] = useState(false);
 
   useEffect(() => {
     studentService
       .getAll()
       .then(setStudents)
-      .catch(() => setStudents([]))
+      .catch(() => setStudents([]));
     groupService
       .getAll()
       .then(setGroups)
-      .catch(() => setGroups([]))
-  }, [])
+      .catch(() => setGroups([]));
+  }, []);
 
   const openCreate = () => {
-    setEditing(null)
-    setForm(emptyForm)
-    setFormError('')
-    setModalOpen(true)
-  }
+    setEditing(null);
+    setForm(emptyForm);
+    setFormError("");
+    setModalOpen(true);
+  };
 
   const openEdit = (row) => {
-    setEditing(row)
+    setEditing(row);
     setForm({
-      student_id: row.student_id ?? '',
-      group_id: row.group_id ?? '',
-      amount: row.amount ?? '',
-      payment_type: row.payment_type ?? 'Naqd',
-      note: row.note ?? '',
-      date: row.date ?? '',
-    })
-    setFormError('')
-    setModalOpen(true)
-  }
+      student_id: row.student_id ?? "",
+      group_id: row.group_id ?? "",
+      amount: row.amount ?? "",
+      payment_type: row.payment_type ?? "Naqd",
+      note: row.note ?? "",
+      date: row.date ?? "",
+    });
+    setFormError("");
+    setModalOpen(true);
+  };
 
   const handleChange = (event) => {
-    const { name, value } = event.target
-    setForm((prev) => ({ ...prev, [name]: value }))
-  }
+    const { name, value } = event.target;
+    setForm((prev) => ({ ...prev, [name]: value }));
+  };
 
   const handleSubmit = async (event) => {
-    event.preventDefault()
+    event.preventDefault();
 
     if (!form.student_id || !form.group_id || !form.amount || !form.date) {
-      setFormError("Majburiy maydonlarni to'ldiring: student_id, group_id, amount, date.")
-      return
+      setFormError(
+        "Majburiy maydonlarni to'ldiring: student_id, group_id, amount, date.",
+      );
+      return;
     }
 
     const payload = {
@@ -107,40 +120,42 @@ export default function Payments() {
       payment_type: form.payment_type.trim(),
       note: form.note.trim(),
       date: form.date,
-    }
+    };
 
-    setSaving(true)
-    setFormError('')
+    setSaving(true);
+    setFormError("");
 
     try {
-      if (editing) await paymentService.update(editing.id, payload)
-      else await paymentService.create(payload)
+      if (editing) await paymentService.update(editing.id, payload);
+      else await paymentService.create(payload);
 
-      setModalOpen(false)
-      await reload()
+      setModalOpen(false);
+      await reload();
     } catch (err) {
-      setFormError(getErrorMessage(err))
+      setFormError(getErrorMessage(err));
     } finally {
-      setSaving(false)
+      setSaving(false);
     }
-  }
+  };
 
   const handleDelete = async () => {
-    setDeleting(true)
-    setActionError('')
+    setDeleting(true);
+    setActionError("");
 
     try {
-      await paymentService.remove(deleteTarget.id)
-      setDeleteTarget(null)
-      await reload()
+      await paymentService.remove(deleteTarget.id);
+      setDeleteTarget(null);
+      await reload();
     } catch (err) {
-      setActionError(getErrorMessage(err))
+      setActionError(getErrorMessage(err));
     } finally {
-      setDeleting(false)
+      setDeleting(false);
     }
-  }
+  };
 
-  const tabRows = rows.filter((row) => matchesPaymentTab(row.student, paymentTab))
+  const tabRows = rows.filter((row) =>
+    matchesPaymentTab(row.student, paymentTab),
+  );
 
   const tabs = PAYMENT_TABS.map((tab) => ({
     ...tab,
@@ -148,77 +163,93 @@ export default function Payments() {
       rows.map((row) => row.student),
       tab.value,
     ),
-  }))
+  }));
 
   const handleExport = () => {
     downloadCsv({
       filename: `tolovlar-${todayStamp()}.csv`,
       columns: [
-        { header: 'ID', key: 'id' },
-        { header: "O'quvchi", value: (row) => row.student?.full_name ?? '' },
-        { header: 'Guruh', value: (row) => row.group?.name ?? '' },
+        { header: "ID", key: "id" },
+        { header: "O'quvchi", value: (row) => row.student?.full_name ?? "" },
+        { header: "Guruh", value: (row) => row.group?.name ?? "" },
         { header: "Summa (so'm)", value: (row) => Number(row.amount ?? 0) },
         { header: "To'lov sanasi", value: (row) => formatShortDate(row.date) },
-        { header: "To'lov turi", value: (row) => row.payment_type ?? '' },
-        { header: 'Holati', value: (row) => (isDebtor(row.student) ? 'Qarzdor' : "To'langan") },
-        { header: 'Izoh', value: (row) => row.note ?? '' },
+        { header: "To'lov turi", value: (row) => row.payment_type ?? "" },
+        {
+          header: "Holati",
+          value: (row) => (isDebtor(row.student) ? "Qarzdor" : "To'langan"),
+        },
+        { header: "Izoh", value: (row) => row.note ?? "" },
       ],
       rows: tabRows,
-    })
-  }
+    });
+  };
 
-  const totalAmount = tabRows.reduce((sum, item) => sum + Number(item.amount || 0), 0)
+  const totalAmount = tabRows.reduce(
+    (sum, item) => sum + Number(item.amount || 0),
+    0,
+  );
 
   const columns = [
-    { key: 'id', header: 'id', width: 64 },
+    { key: "id", header: "id", width: 64 },
     {
-      key: 'student_id',
-      header: 'student_id',
+      key: "student_id",
+      header: "student_id",
       render: (row) => (
         <div>
-          <p className="font-medium text-ink">{row.student?.full_name ?? '—'}</p>
-          <p className="mt-0.5 text-[11.5px] text-muted">ID: {row.student_id ?? '—'}</p>
+          <p className="font-medium text-ink">
+            {row.student?.full_name ?? "—"}
+          </p>
+          <p className="mt-0.5 text-[11.5px] text-muted">
+            ID: {row.student_id ?? "—"}
+          </p>
         </div>
       ),
     },
     {
-      key: 'group_id',
-      header: 'group_id',
+      key: "group_id",
+      header: "group_id",
       render: (row) => (
         <div>
-          <p className="text-ink">{row.group?.name ?? '—'}</p>
-          <p className="mt-0.5 text-[11.5px] text-muted">ID: {row.group_id ?? '—'}</p>
+          <p className="text-ink">{row.group?.name ?? "—"}</p>
+          <p className="mt-0.5 text-[11.5px] text-muted">
+            ID: {row.group_id ?? "—"}
+          </p>
         </div>
       ),
     },
     {
-      key: 'amount',
-      header: 'amount',
-      align: 'right',
+      key: "amount",
+      header: "amount",
+      align: "right",
       render: (row) => (
-        <span className="font-medium whitespace-nowrap text-ink">{formatSum(row.amount)}</span>
+        <span className="font-medium whitespace-nowrap text-ink">
+          {formatSum(row.amount)}
+        </span>
       ),
     },
     {
-      key: 'payment_type',
-      header: 'payment_type',
+      key: "payment_type",
+      header: "payment_type",
     },
     {
-      key: 'note',
-      header: 'note',
-      render: (row) => row.note || '—',
+      key: "note",
+      header: "note",
+      render: (row) => row.note || "—",
     },
     {
-      key: 'date',
-      header: 'date',
+      key: "date",
+      header: "date",
       render: (row) => (
-        <span className="whitespace-nowrap text-muted">{formatShortDate(row.date)}</span>
+        <span className="whitespace-nowrap text-muted">
+          {formatShortDate(row.date)}
+        </span>
       ),
     },
     {
-      key: 'actions',
-      header: '',
-      align: 'right',
+      key: "actions",
+      header: "",
+      align: "right",
       render: (row) => (
         <div className="flex justify-end gap-1">
           <button
@@ -242,7 +273,7 @@ export default function Payments() {
         </div>
       ),
     },
-  ]
+  ];
 
   return (
     <>
@@ -323,7 +354,9 @@ export default function Payments() {
         </Select>
       </div>
 
-      {actionError ? <ErrorNotice message={actionError} className="mb-4" /> : null}
+      {actionError ? (
+        <ErrorNotice message={actionError} className="mb-4" />
+      ) : null}
       {error ? <ErrorNotice message={error} className="mb-4" /> : null}
 
       <DataTable
@@ -369,14 +402,24 @@ export default function Payments() {
               disabled={saving}
               className="inline-flex h-9 items-center justify-center rounded-lg bg-brand px-3.5 text-[13px] font-medium text-white transition hover:bg-brand-dark disabled:opacity-70"
             >
-              {saving ? 'Saqlanmoqda...' : 'Saqlash'}
+              {saving ? "Saqlanmoqda..." : "Saqlash"}
             </button>
           </>
         }
       >
-        <form id="payment-form" onSubmit={handleSubmit} className="space-y-4" noValidate>
+        <form
+          id="payment-form"
+          onSubmit={handleSubmit}
+          className="space-y-4"
+          noValidate
+        >
           <div className="grid gap-4 sm:grid-cols-2">
-            <FormField label="O'quvchi" htmlFor="student_id" required hint="student_id">
+            <FormField
+              label="O'quvchi"
+              htmlFor="student_id"
+              required
+              hint="student_id"
+            >
               <Select
                 id="student_id"
                 name="student_id"
@@ -392,7 +435,12 @@ export default function Payments() {
                 ))}
               </Select>
             </FormField>
-            <FormField label="Guruh" htmlFor="group_id" required hint="group_id">
+            <FormField
+              label="Guruh"
+              htmlFor="group_id"
+              required
+              hint="group_id"
+            >
               <Select
                 id="group_id"
                 name="group_id"
@@ -408,7 +456,12 @@ export default function Payments() {
                 ))}
               </Select>
             </FormField>
-            <FormField label="Summa" htmlFor="amount" required hint="amount (so'm)">
+            <FormField
+              label="Summa"
+              htmlFor="amount"
+              required
+              hint="amount (so'm)"
+            >
               <input
                 id="amount"
                 name="amount"
@@ -420,7 +473,12 @@ export default function Payments() {
                 className="field-base"
               />
             </FormField>
-            <FormField label="To'lov turi" htmlFor="payment_type" required hint="payment_type">
+            <FormField
+              label="To'lov turi"
+              htmlFor="payment_type"
+              required
+              hint="payment_type"
+            >
               <input
                 id="payment_type"
                 name="payment_type"
@@ -456,7 +514,8 @@ export default function Payments() {
 
           {students.length === 0 || groups.length === 0 ? (
             <p className="text-[11.5px] leading-5 text-muted">
-              To'lov qo'shishdan oldin kamida bitta o'quvchi va bitta guruh yarating.
+              To'lov qo'shishdan oldin kamida bitta o'quvchi va bitta guruh
+              yarating.
             </p>
           ) : null}
         </form>
@@ -467,10 +526,14 @@ export default function Payments() {
         onClose={() => setDeleteTarget(null)}
         onConfirm={handleDelete}
         loading={deleting}
-        name={deleteTarget ? `${formatSum(deleteTarget.amount)} — ${deleteTarget.student?.full_name ?? ''}` : ''}
+        name={
+          deleteTarget
+            ? `${formatSum(deleteTarget.amount)} — ${deleteTarget.student?.full_name ?? ""}`
+            : ""
+        }
         title="To'lovni o'chirish"
         description="To'lov yozuvi o'chiriladi."
       />
     </>
-  )
+  );
 }

@@ -5,7 +5,9 @@ const validateAttendance = (attendance) => {
     student_id: Joi.number().integer().positive().required(),
     group_id: Joi.number().integer().positive().required(),
     date: Joi.date().required(),
-    status: Joi.string().valid("Keldi", "Kelmadi", "Kechikdi", "Sababli").required(),
+    status: Joi.string()
+      .valid("Keldi", "Kelmadi", "Kechikdi", "Sababli")
+      .required(),
   });
 
   return schema.validate(attendance);

@@ -1,87 +1,95 @@
-import { useEffect, useState } from 'react'
-import { LuGraduationCap, LuPencil, LuPlus, LuTrash2 } from 'react-icons/lu'
-import ConfirmDeleteModal from '../components/common/ConfirmDeleteModal'
-import DataTable from '../components/common/DataTable'
-import ErrorNotice from '../components/common/ErrorNotice'
-import FormField from '../components/common/FormField'
-import Modal from '../components/common/Modal'
-import PageHeader from '../components/common/PageHeader'
-import SearchInput from '../components/common/SearchInput'
-import Select from '../components/common/Select'
-import useDebounce from '../hooks/useDebounce'
-import useList from '../hooks/useList'
-import { getErrorMessage } from '../services/api'
-import * as courseService from '../services/courseService'
-import * as groupService from '../services/groupService'
-import * as teacherService from '../services/teacherService'
+import { useEffect, useState } from "react";
+import { LuGraduationCap, LuPencil, LuPlus, LuTrash2 } from "react-icons/lu";
+import ConfirmDeleteModal from "../components/common/ConfirmDeleteModal";
+import DataTable from "../components/common/DataTable";
+import ErrorNotice from "../components/common/ErrorNotice";
+import FormField from "../components/common/FormField";
+import Modal from "../components/common/Modal";
+import PageHeader from "../components/common/PageHeader";
+import SearchInput from "../components/common/SearchInput";
+import Select from "../components/common/Select";
+import useDebounce from "../hooks/useDebounce";
+import useList from "../hooks/useList";
+import { getErrorMessage } from "../services/api";
+import * as courseService from "../services/courseService";
+import * as groupService from "../services/groupService";
+import * as teacherService from "../services/teacherService";
 
-const emptyForm = { name: '', course_id: '', teacher_id: '', days: '', time: '' }
+const emptyForm = {
+  name: "",
+  course_id: "",
+  teacher_id: "",
+  days: "",
+  time: "",
+};
 
 export default function Groups() {
-  const [search, setSearch] = useState('')
-  const debouncedSearch = useDebounce(search)
-  const [courseFilter, setCourseFilter] = useState('all')
-  const [teacherFilter, setTeacherFilter] = useState('all')
+  const [search, setSearch] = useState("");
+  const debouncedSearch = useDebounce(search);
+  const [courseFilter, setCourseFilter] = useState("all");
+  const [teacherFilter, setTeacherFilter] = useState("all");
 
   const { rows, loading, error, reload } = useList(groupService, {
     search: debouncedSearch,
     course_id: courseFilter,
     teacher_id: teacherFilter,
-  })
+  });
 
-  const [courses, setCourses] = useState([])
-  const [teachers, setTeachers] = useState([])
-  const [actionError, setActionError] = useState('')
-  const [modalOpen, setModalOpen] = useState(false)
-  const [editing, setEditing] = useState(null)
-  const [form, setForm] = useState(emptyForm)
-  const [formError, setFormError] = useState('')
-  const [saving, setSaving] = useState(false)
-  const [deleteTarget, setDeleteTarget] = useState(null)
-  const [deleting, setDeleting] = useState(false)
+  const [courses, setCourses] = useState([]);
+  const [teachers, setTeachers] = useState([]);
+  const [actionError, setActionError] = useState("");
+  const [modalOpen, setModalOpen] = useState(false);
+  const [editing, setEditing] = useState(null);
+  const [form, setForm] = useState(emptyForm);
+  const [formError, setFormError] = useState("");
+  const [saving, setSaving] = useState(false);
+  const [deleteTarget, setDeleteTarget] = useState(null);
+  const [deleting, setDeleting] = useState(false);
 
   useEffect(() => {
     courseService
       .getAll()
       .then(setCourses)
-      .catch(() => setCourses([]))
+      .catch(() => setCourses([]));
     teacherService
       .getAll()
       .then(setTeachers)
-      .catch(() => setTeachers([]))
-  }, [])
+      .catch(() => setTeachers([]));
+  }, []);
 
   const openCreate = () => {
-    setEditing(null)
-    setForm(emptyForm)
-    setFormError('')
-    setModalOpen(true)
-  }
+    setEditing(null);
+    setForm(emptyForm);
+    setFormError("");
+    setModalOpen(true);
+  };
 
   const openEdit = (row) => {
-    setEditing(row)
+    setEditing(row);
     setForm({
-      name: row.name ?? '',
-      course_id: row.course_id ?? '',
-      teacher_id: row.teacher_id ?? '',
-      days: row.days ?? '',
-      time: row.time ?? '',
-    })
-    setFormError('')
-    setModalOpen(true)
-  }
+      name: row.name ?? "",
+      course_id: row.course_id ?? "",
+      teacher_id: row.teacher_id ?? "",
+      days: row.days ?? "",
+      time: row.time ?? "",
+    });
+    setFormError("");
+    setModalOpen(true);
+  };
 
   const handleChange = (event) => {
-    const { name, value } = event.target
-    setForm((prev) => ({ ...prev, [name]: value }))
-  }
+    const { name, value } = event.target;
+    setForm((prev) => ({ ...prev, [name]: value }));
+  };
 
   const handleSubmit = async (event) => {
-    event.preventDefault()
+    event.preventDefault();
 
     if (!form.name.trim() || !form.course_id || !form.teacher_id) {
-      setFormError("Majburiy maydonlarni to'ldiring: name, course_id, teacher_id.")
-      return
+      setFormError(
+        "Majburiy maydonlarni to'ldiring: name, course_id, teacher_id.",
+      );
+      return;
     }
 
     const payload = {
@@ -90,72 +98,76 @@ export default function Groups() {
       teacher_id: Number(form.teacher_id),
       days: form.days.trim(),
       time: form.time.trim(),
-    }
+    };
 
-    setSaving(true)
-    setFormError('')
+    setSaving(true);
+    setFormError("");
 
     try {
-      if (editing) await groupService.update(editing.id, payload)
-      else await groupService.create(payload)
+      if (editing) await groupService.update(editing.id, payload);
+      else await groupService.create(payload);
 
-      setModalOpen(false)
-      await reload()
+      setModalOpen(false);
+      await reload();
     } catch (err) {
-      setFormError(getErrorMessage(err))
+      setFormError(getErrorMessage(err));
     } finally {
-      setSaving(false)
+      setSaving(false);
     }
-  }
+  };
 
   const handleDelete = async () => {
-    setDeleting(true)
-    setActionError('')
+    setDeleting(true);
+    setActionError("");
 
     try {
-      await groupService.remove(deleteTarget.id)
-      setDeleteTarget(null)
-      await reload()
+      await groupService.remove(deleteTarget.id);
+      setDeleteTarget(null);
+      await reload();
     } catch (err) {
-      setActionError(getErrorMessage(err))
+      setActionError(getErrorMessage(err));
     } finally {
-      setDeleting(false)
+      setDeleting(false);
     }
-  }
+  };
 
   const columns = [
-    { key: 'id', header: 'id', width: 64 },
+    { key: "id", header: "id", width: 64 },
     {
-      key: 'name',
-      header: 'name',
+      key: "name",
+      header: "name",
       render: (row) => <span className="font-medium text-ink">{row.name}</span>,
     },
     {
-      key: 'course_id',
-      header: 'course_id',
+      key: "course_id",
+      header: "course_id",
       render: (row) => (
         <div>
-          <p className="text-ink">{row.course?.title ?? '—'}</p>
-          <p className="mt-0.5 text-[11.5px] text-muted">ID: {row.course_id ?? '—'}</p>
+          <p className="text-ink">{row.course?.title ?? "—"}</p>
+          <p className="mt-0.5 text-[11.5px] text-muted">
+            ID: {row.course_id ?? "—"}
+          </p>
         </div>
       ),
     },
     {
-      key: 'teacher_id',
-      header: 'teacher_id',
+      key: "teacher_id",
+      header: "teacher_id",
       render: (row) => (
         <div>
-          <p className="text-ink">{row.teacher?.full_name ?? '—'}</p>
-          <p className="mt-0.5 text-[11.5px] text-muted">ID: {row.teacher_id ?? '—'}</p>
+          <p className="text-ink">{row.teacher?.full_name ?? "—"}</p>
+          <p className="mt-0.5 text-[11.5px] text-muted">
+            ID: {row.teacher_id ?? "—"}
+          </p>
         </div>
       ),
     },
-    { key: 'days', header: 'days', render: (row) => row.days || '—' },
-    { key: 'time', header: 'time', render: (row) => row.time || '—' },
+    { key: "days", header: "days", render: (row) => row.days || "—" },
+    { key: "time", header: "time", render: (row) => row.time || "—" },
     {
-      key: 'actions',
-      header: '',
-      align: 'right',
+      key: "actions",
+      header: "",
+      align: "right",
       render: (row) => (
         <div className="flex justify-end gap-1">
           <button
@@ -179,7 +191,7 @@ export default function Groups() {
         </div>
       ),
     },
-  ]
+  ];
 
   return (
     <>
@@ -233,7 +245,9 @@ export default function Groups() {
         </Select>
       </div>
 
-      {actionError ? <ErrorNotice message={actionError} className="mb-4" /> : null}
+      {actionError ? (
+        <ErrorNotice message={actionError} className="mb-4" />
+      ) : null}
       {error ? <ErrorNotice message={error} className="mb-4" /> : null}
 
       <DataTable
@@ -253,14 +267,16 @@ export default function Groups() {
           </button>
         }
         footer={
-          <span className="text-[11.5px] text-muted">Jami: {rows.length} ta yozuv</span>
+          <span className="text-[11.5px] text-muted">
+            Jami: {rows.length} ta yozuv
+          </span>
         }
       />
 
       <Modal
         open={modalOpen}
         onClose={() => setModalOpen(false)}
-        title={editing ? 'Guruhni tahrirlash' : "Yangi guruh qo'shish"}
+        title={editing ? "Guruhni tahrirlash" : "Yangi guruh qo'shish"}
         description="Bu maydonlar backend 2 dagi groups modeliga yuboriladi."
         footer={
           <>
@@ -277,12 +293,17 @@ export default function Groups() {
               disabled={saving}
               className="inline-flex h-9 items-center justify-center rounded-lg bg-brand px-3.5 text-[13px] font-medium text-white transition hover:bg-brand-dark disabled:opacity-70"
             >
-              {saving ? 'Saqlanmoqda...' : 'Saqlash'}
+              {saving ? "Saqlanmoqda..." : "Saqlash"}
             </button>
           </>
         }
       >
-        <form id="group-form" onSubmit={handleSubmit} className="space-y-4" noValidate>
+        <form
+          id="group-form"
+          onSubmit={handleSubmit}
+          className="space-y-4"
+          noValidate
+        >
           <div className="grid gap-4 sm:grid-cols-2">
             <FormField label="Guruh nomi" htmlFor="name" required hint="name">
               <input
@@ -294,7 +315,12 @@ export default function Groups() {
                 className="field-base"
               />
             </FormField>
-            <FormField label="Kurs" htmlFor="course_id" required hint="course_id">
+            <FormField
+              label="Kurs"
+              htmlFor="course_id"
+              required
+              hint="course_id"
+            >
               <Select
                 id="course_id"
                 name="course_id"
@@ -310,7 +336,12 @@ export default function Groups() {
                 ))}
               </Select>
             </FormField>
-            <FormField label="O'qituvchi" htmlFor="teacher_id" required hint="teacher_id">
+            <FormField
+              label="O'qituvchi"
+              htmlFor="teacher_id"
+              required
+              hint="teacher_id"
+            >
               <Select
                 id="teacher_id"
                 name="teacher_id"
@@ -352,7 +383,8 @@ export default function Groups() {
 
           {courses.length === 0 || teachers.length === 0 ? (
             <p className="text-[11.5px] leading-5 text-muted">
-              Guruh qo'shishdan oldin kamida bitta kurs va bitta o'qituvchi yarating.
+              Guruh qo'shishdan oldin kamida bitta kurs va bitta o'qituvchi
+              yarating.
             </p>
           ) : null}
         </form>
@@ -363,10 +395,10 @@ export default function Groups() {
         onClose={() => setDeleteTarget(null)}
         onConfirm={handleDelete}
         loading={deleting}
-        name={deleteTarget?.name ?? ''}
+        name={deleteTarget?.name ?? ""}
         title="Guruhni o'chirish"
         description="Guruh o'chiriladi. Unga bog'langan o'quvchilar ham o'chishi mumkin."
       />
     </>
-  )
+  );
 }

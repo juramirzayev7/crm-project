@@ -1,5 +1,12 @@
 /** Select maydoni (filtr va formalar uchun). */
-export default function Select({ id, value, onChange, children, className = '', ...props }) {
+export default function Select({
+  id,
+  value,
+  onChange,
+  children,
+  className = "",
+  ...props
+}) {
   return (
     <select
       id={id}
@@ -10,5 +17,5 @@ export default function Select({ id, value, onChange, children, className = '', 
     >
       {children}
     </select>
-  )
+  );
 }

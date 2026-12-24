@@ -1,4 +1,4 @@
-import { LuInbox } from 'react-icons/lu'
+import { LuInbox } from "react-icons/lu";
 
 /**
  * Universal jadval.
@@ -8,7 +8,7 @@ export default function DataTable({
   columns = [],
   data = [],
   loading = false,
-  rowKey = 'id',
+  rowKey = "id",
   emptyTitle = "Ma'lumot topilmadi",
   emptyDescription = "Qidiruv yoki filtrlarni o'zgartirib ko'ring.",
   emptyAction = null,
@@ -26,8 +26,8 @@ export default function DataTable({
                   scope="col"
                   style={column.width ? { width: column.width } : undefined}
                   className={`px-5 py-3 text-[11px] font-semibold tracking-[0.06em] whitespace-nowrap text-muted uppercase ${
-                    column.align === 'right' ? 'text-right' : ''
-                  } ${column.className ?? ''}`}
+                    column.align === "right" ? "text-right" : ""
+                  } ${column.className ?? ""}`}
                 >
                   {column.header}
                 </th>
@@ -38,7 +38,10 @@ export default function DataTable({
           <tbody>
             {loading ? (
               Array.from({ length: 5 }).map((_, rowIndex) => (
-                <tr key={`skeleton-${rowIndex}`} className="border-t border-line">
+                <tr
+                  key={`skeleton-${rowIndex}`}
+                  className="border-t border-line"
+                >
                   {columns.map((column) => (
                     <td key={column.key} className="px-5 py-4">
                       <div className="h-3.5 w-full max-w-[140px] animate-pulse rounded bg-line" />
@@ -57,7 +60,9 @@ export default function DataTable({
                     <p className="mt-1 max-w-xs text-[13px] leading-5 text-muted">
                       {emptyDescription}
                     </p>
-                    {emptyAction ? <div className="mt-4">{emptyAction}</div> : null}
+                    {emptyAction ? (
+                      <div className="mt-4">{emptyAction}</div>
+                    ) : null}
                   </div>
                 </td>
               </tr>
@@ -71,10 +76,12 @@ export default function DataTable({
                     <td
                       key={column.key}
                       className={`px-5 py-3.5 text-[13px] text-ink ${
-                        column.align === 'right' ? 'text-right' : ''
+                        column.align === "right" ? "text-right" : ""
                       }`}
                     >
-                      {column.render ? column.render(item) : (item[column.key] ?? '—')}
+                      {column.render
+                        ? column.render(item)
+                        : (item[column.key] ?? "—")}
                     </td>
                   ))}
                 </tr>
@@ -90,5 +97,5 @@ export default function DataTable({
         </div>
       ) : null}
     </div>
-  )
+  );
 }

@@ -1,4 +1,4 @@
-import { LuSearch, LuX } from 'react-icons/lu'
+import { LuSearch, LuX } from "react-icons/lu";
 
 /**
  * Qidiruv maydoni. Debounce mantiqi sahifa ichida (`useDebounce`) bajariladi.
@@ -6,11 +6,11 @@ import { LuSearch, LuX } from 'react-icons/lu'
 export default function SearchInput({
   value,
   onChange,
-  placeholder = 'Qidirish...',
-  className = '',
+  placeholder = "Qidirish...",
+  className = "",
   id,
 }) {
-  const hasValue = Boolean(value)
+  const hasValue = Boolean(value);
 
   return (
     <div className={`relative ${className}`}>
@@ -27,7 +27,7 @@ export default function SearchInput({
       {hasValue ? (
         <button
           type="button"
-          onClick={() => onChange({ target: { value: '' } })}
+          onClick={() => onChange({ target: { value: "" } })}
           aria-label="Qidiruvni tozalash"
           className="absolute top-1/2 right-2 grid size-6 -translate-y-1/2 place-items-center rounded-md text-subtle transition hover:bg-canvas hover:text-ink"
         >
@@ -35,5 +35,5 @@ export default function SearchInput({
         </button>
       ) : null}
     </div>
-  )
+  );
 }

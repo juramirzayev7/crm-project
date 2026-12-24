@@ -6,7 +6,9 @@ const validateStudent = (student) => {
     phone: Joi.string().min(7).required(),
     group_id: Joi.number().integer().positive().required(),
     balance: Joi.number().required(),
-    status: Joi.string().valid("Faol", "Qarzdor", "Ta'tilda", "Bitirgan").required(),
+    status: Joi.string()
+      .valid("Faol", "Qarzdor", "Ta'tilda", "Bitirgan")
+      .required(),
   });
 
   return schema.validate(student);

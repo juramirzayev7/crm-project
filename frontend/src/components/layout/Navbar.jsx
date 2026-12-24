@@ -1,53 +1,53 @@
-import { useEffect, useRef, useState } from 'react'
-import { useLocation, useNavigate } from 'react-router-dom'
-import { LuChevronDown, LuLogOut, LuMenu } from 'react-icons/lu'
-import { findPage } from '../../config/navigation'
-import { getUser, logout } from '../../utils/auth'
-import { initialsFromName } from '../../utils/format'
-import NotificationMenu from './NotificationMenu'
+import { useEffect, useRef, useState } from "react";
+import { LuChevronDown, LuLogOut, LuMenu } from "react-icons/lu";
+import { useLocation, useNavigate } from "react-router-dom";
+import { findPage } from "../../config/navigation";
+import { getUser, logout } from "../../utils/auth";
+import { initialsFromName } from "../../utils/format";
+import NotificationMenu from "./NotificationMenu";
 
 export default function Navbar({ onMenuClick }) {
-  const location = useLocation()
-  const navigate = useNavigate()
-  const page = findPage(location.pathname)
-  const user = getUser()
+  const location = useLocation();
+  const navigate = useNavigate();
+  const page = findPage(location.pathname);
+  const user = getUser();
 
-  const [menuOpen, setMenuOpen] = useState(false)
-  const menuRef = useRef(null)
+  const [menuOpen, setMenuOpen] = useState(false);
+  const menuRef = useRef(null);
 
   useEffect(() => {
-    if (!menuOpen) return undefined
+    if (!menuOpen) return undefined;
 
     const handleClick = (event) => {
-      if (!menuRef.current?.contains(event.target)) setMenuOpen(false)
-    }
+      if (!menuRef.current?.contains(event.target)) setMenuOpen(false);
+    };
     const handleKey = (event) => {
-      if (event.key === 'Escape') setMenuOpen(false)
-    }
+      if (event.key === "Escape") setMenuOpen(false);
+    };
 
-    document.addEventListener('mousedown', handleClick)
-    document.addEventListener('keydown', handleKey)
+    document.addEventListener("mousedown", handleClick);
+    document.addEventListener("keydown", handleKey);
 
     return () => {
-      document.removeEventListener('mousedown', handleClick)
-      document.removeEventListener('keydown', handleKey)
-    }
-  }, [menuOpen])
+      document.removeEventListener("mousedown", handleClick);
+      document.removeEventListener("keydown", handleKey);
+    };
+  }, [menuOpen]);
 
   useEffect(() => {
-    setMenuOpen(false)
-  }, [location.pathname])
+    setMenuOpen(false);
+  }, [location.pathname]);
 
   const handleLogout = () => {
-    logout()
-    navigate('/login', { replace: true })
-  }
+    logout();
+    navigate("/login", { replace: true });
+  };
 
-  const today = new Intl.DateTimeFormat('uz-UZ', {
-    day: 'numeric',
-    month: 'long',
-    year: 'numeric',
-  }).format(new Date())
+  const today = new Intl.DateTimeFormat("uz-UZ", {
+    day: "numeric",
+    month: "long",
+    year: "numeric",
+  }).format(new Date());
 
   return (
     <header className="sticky top-0 z-30 flex h-16 items-center gap-3 border-b border-line bg-surface/85 px-4 backdrop-blur-md sm:px-6">
@@ -86,10 +86,10 @@ export default function Navbar({ onMenuClick }) {
           </span>
           <span className="hidden text-left sm:block">
             <span className="block text-[12.5px] leading-4 font-medium text-ink">
-              {user?.name ?? 'Foydalanuvchi'}
+              {user?.name ?? "Foydalanuvchi"}
             </span>
             <span className="block text-[11px] leading-4 text-muted">
-              {user?.role ?? 'Administrator'}
+              {user?.role ?? "Administrator"}
             </span>
           </span>
           <LuChevronDown className="hidden size-3.5 text-subtle sm:block" />
@@ -102,10 +102,10 @@ export default function Navbar({ onMenuClick }) {
           >
             <div className="border-b border-line px-3.5 py-3">
               <p className="text-[12.5px] font-medium text-ink">
-                {user?.name ?? 'Foydalanuvchi'}
+                {user?.name ?? "Foydalanuvchi"}
               </p>
               <p className="mt-0.5 truncate text-[11.5px] text-muted">
-                {user?.email ?? 'admin@crm.uz'}
+                {user?.email ?? "admin@crm.uz"}
               </p>
             </div>
             <div className="p-1.5">
@@ -123,5 +123,5 @@ export default function Navbar({ onMenuClick }) {
         ) : null}
       </div>
     </header>
-  )
+  );
 }

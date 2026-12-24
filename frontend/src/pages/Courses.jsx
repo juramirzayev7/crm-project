@@ -1,67 +1,74 @@
-import { useState } from 'react'
-import { LuBookOpen, LuPencil, LuPlus, LuTrash2 } from 'react-icons/lu'
-import ConfirmDeleteModal from '../components/common/ConfirmDeleteModal'
-import DataTable from '../components/common/DataTable'
-import ErrorNotice from '../components/common/ErrorNotice'
-import FormField from '../components/common/FormField'
-import Modal from '../components/common/Modal'
-import PageHeader from '../components/common/PageHeader'
-import SearchInput from '../components/common/SearchInput'
-import useDebounce from '../hooks/useDebounce'
-import useList from '../hooks/useList'
-import { getErrorMessage } from '../services/api'
-import * as courseService from '../services/courseService'
-import { formatSum } from '../utils/format'
+import { useState } from "react";
+import { LuBookOpen, LuPencil, LuPlus, LuTrash2 } from "react-icons/lu";
+import ConfirmDeleteModal from "../components/common/ConfirmDeleteModal";
+import DataTable from "../components/common/DataTable";
+import ErrorNotice from "../components/common/ErrorNotice";
+import FormField from "../components/common/FormField";
+import Modal from "../components/common/Modal";
+import PageHeader from "../components/common/PageHeader";
+import SearchInput from "../components/common/SearchInput";
+import useDebounce from "../hooks/useDebounce";
+import useList from "../hooks/useList";
+import { getErrorMessage } from "../services/api";
+import * as courseService from "../services/courseService";
+import { formatSum } from "../utils/format";
 
-const emptyForm = { title: '', description: '', price: '', duration_months: '' }
+const emptyForm = {
+  title: "",
+  description: "",
+  price: "",
+  duration_months: "",
+};
 
 export default function Courses() {
-  const [search, setSearch] = useState('')
-  const debouncedSearch = useDebounce(search)
+  const [search, setSearch] = useState("");
+  const debouncedSearch = useDebounce(search);
 
   const { rows, loading, error, reload } = useList(courseService, {
     search: debouncedSearch,
-  })
+  });
 
-  const [actionError, setActionError] = useState('')
-  const [modalOpen, setModalOpen] = useState(false)
-  const [editing, setEditing] = useState(null)
-  const [form, setForm] = useState(emptyForm)
-  const [formError, setFormError] = useState('')
-  const [saving, setSaving] = useState(false)
-  const [deleteTarget, setDeleteTarget] = useState(null)
-  const [deleting, setDeleting] = useState(false)
+  const [actionError, setActionError] = useState("");
+  const [modalOpen, setModalOpen] = useState(false);
+  const [editing, setEditing] = useState(null);
+  const [form, setForm] = useState(emptyForm);
+  const [formError, setFormError] = useState("");
+  const [saving, setSaving] = useState(false);
+  const [deleteTarget, setDeleteTarget] = useState(null);
+  const [deleting, setDeleting] = useState(false);
 
   const openCreate = () => {
-    setEditing(null)
-    setForm(emptyForm)
-    setFormError('')
-    setModalOpen(true)
-  }
+    setEditing(null);
+    setForm(emptyForm);
+    setFormError("");
+    setModalOpen(true);
+  };
 
   const openEdit = (row) => {
-    setEditing(row)
+    setEditing(row);
     setForm({
-      title: row.title ?? '',
-      description: row.description ?? '',
-      price: row.price ?? '',
-      duration_months: row.duration_months ?? '',
-    })
-    setFormError('')
-    setModalOpen(true)
-  }
+      title: row.title ?? "",
+      description: row.description ?? "",
+      price: row.price ?? "",
+      duration_months: row.duration_months ?? "",
+    });
+    setFormError("");
+    setModalOpen(true);
+  };
 
   const handleChange = (event) => {
-    const { name, value } = event.target
-    setForm((prev) => ({ ...prev, [name]: value }))
-  }
+    const { name, value } = event.target;
+    setForm((prev) => ({ ...prev, [name]: value }));
+  };
 
   const handleSubmit = async (event) => {
-    event.preventDefault()
+    event.preventDefault();
 
     if (!form.title.trim() || !form.price || !form.duration_months) {
-      setFormError("Majburiy maydonlarni to'ldiring: title, price, duration_months.")
-      return
+      setFormError(
+        "Majburiy maydonlarni to'ldiring: title, price, duration_months.",
+      );
+      return;
     }
 
     const payload = {
@@ -69,64 +76,70 @@ export default function Courses() {
       description: form.description.trim(),
       price: Number(form.price),
       duration_months: Number(form.duration_months),
-    }
+    };
 
-    setSaving(true)
-    setFormError('')
+    setSaving(true);
+    setFormError("");
 
     try {
-      if (editing) await courseService.update(editing.id, payload)
-      else await courseService.create(payload)
+      if (editing) await courseService.update(editing.id, payload);
+      else await courseService.create(payload);
 
-      setModalOpen(false)
-      await reload()
+      setModalOpen(false);
+      await reload();
     } catch (err) {
-      setFormError(getErrorMessage(err))
+      setFormError(getErrorMessage(err));
     } finally {
-      setSaving(false)
+      setSaving(false);
     }
-  }
+  };
 
   const handleDelete = async () => {
-    setDeleting(true)
-    setActionError('')
+    setDeleting(true);
+    setActionError("");
 
     try {
-      await courseService.remove(deleteTarget.id)
-      setDeleteTarget(null)
-      await reload()
+      await courseService.remove(deleteTarget.id);
+      setDeleteTarget(null);
+      await reload();
     } catch (err) {
-      setActionError(getErrorMessage(err))
+      setActionError(getErrorMessage(err));
     } finally {
-      setDeleting(false)
+      setDeleting(false);
     }
-  }
+  };
 
   const columns = [
-    { key: 'id', header: 'id', width: 64 },
+    { key: "id", header: "id", width: 64 },
     {
-      key: 'title',
-      header: 'title',
-      render: (row) => <span className="font-medium text-ink">{row.title}</span>,
-    },
-    {
-      key: 'description',
-      header: 'description',
+      key: "title",
+      header: "title",
       render: (row) => (
-        <span className="line-clamp-2 max-w-sm text-muted">{row.description || '—'}</span>
+        <span className="font-medium text-ink">{row.title}</span>
       ),
     },
     {
-      key: 'price',
-      header: 'price',
-      align: 'right',
+      key: "description",
+      header: "description",
       render: (row) => (
-        <span className="font-medium whitespace-nowrap text-ink">{formatSum(row.price)}</span>
+        <span className="line-clamp-2 max-w-sm text-muted">
+          {row.description || "—"}
+        </span>
       ),
     },
     {
-      key: 'duration_months',
-      header: 'duration_months',
+      key: "price",
+      header: "price",
+      align: "right",
+      render: (row) => (
+        <span className="font-medium whitespace-nowrap text-ink">
+          {formatSum(row.price)}
+        </span>
+      ),
+    },
+    {
+      key: "duration_months",
+      header: "duration_months",
       render: (row) => (
         <span className="inline-flex items-center gap-1.5 whitespace-nowrap">
           {row.duration_months}
@@ -135,9 +148,9 @@ export default function Courses() {
       ),
     },
     {
-      key: 'actions',
-      header: '',
-      align: 'right',
+      key: "actions",
+      header: "",
+      align: "right",
       render: (row) => (
         <div className="flex justify-end gap-1">
           <button
@@ -161,7 +174,7 @@ export default function Courses() {
         </div>
       ),
     },
-  ]
+  ];
 
   return (
     <>
@@ -189,7 +202,9 @@ export default function Courses() {
         />
       </div>
 
-      {actionError ? <ErrorNotice message={actionError} className="mb-4" /> : null}
+      {actionError ? (
+        <ErrorNotice message={actionError} className="mb-4" />
+      ) : null}
       {error ? <ErrorNotice message={error} className="mb-4" /> : null}
 
       <DataTable
@@ -209,14 +224,16 @@ export default function Courses() {
           </button>
         }
         footer={
-          <span className="text-[11.5px] text-muted">Jami: {rows.length} ta yozuv</span>
+          <span className="text-[11.5px] text-muted">
+            Jami: {rows.length} ta yozuv
+          </span>
         }
       />
 
       <Modal
         open={modalOpen}
         onClose={() => setModalOpen(false)}
-        title={editing ? 'Kursni tahrirlash' : "Yangi kurs qo'shish"}
+        title={editing ? "Kursni tahrirlash" : "Yangi kurs qo'shish"}
         description="Bu maydonlar backend 2 dagi courses modeliga yuboriladi."
         footer={
           <>
@@ -233,12 +250,17 @@ export default function Courses() {
               disabled={saving}
               className="inline-flex h-9 items-center justify-center rounded-lg bg-brand px-3.5 text-[13px] font-medium text-white transition hover:bg-brand-dark disabled:opacity-70"
             >
-              {saving ? 'Saqlanmoqda...' : 'Saqlash'}
+              {saving ? "Saqlanmoqda..." : "Saqlash"}
             </button>
           </>
         }
       >
-        <form id="course-form" onSubmit={handleSubmit} className="space-y-4" noValidate>
+        <form
+          id="course-form"
+          onSubmit={handleSubmit}
+          className="space-y-4"
+          noValidate
+        >
           <div className="grid gap-4 sm:grid-cols-2">
             <FormField label="Sarlavha" htmlFor="title" required hint="title">
               <input
@@ -260,7 +282,12 @@ export default function Courses() {
                 className="field-base"
               />
             </FormField>
-            <FormField label="Narx" htmlFor="price" required hint="price (so'm)">
+            <FormField
+              label="Narx"
+              htmlFor="price"
+              required
+              hint="price (so'm)"
+            >
               <input
                 id="price"
                 name="price"
@@ -300,10 +327,10 @@ export default function Courses() {
         onClose={() => setDeleteTarget(null)}
         onConfirm={handleDelete}
         loading={deleting}
-        name={deleteTarget?.title ?? ''}
+        name={deleteTarget?.title ?? ""}
         title="Kursni o'chirish"
         description="Kurs o'chiriladi. Unga bog'langan guruhlar ham o'chishi mumkin."
       />
     </>
-  )
+  );
 }

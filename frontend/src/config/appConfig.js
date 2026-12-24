@@ -4,8 +4,8 @@
  */
 export const appConfig = {
   name: "O'quv Markazi",
-  product: 'CRM tizimi',
+  product: "CRM tizimi",
   tagline: "O'quv jarayonini bitta joydan boshqaring.",
-  demoEmail: 'admin@crm.uz',
-  demoPassword: 'admin123',
-}
+  demoEmail: "admin@crm.uz",
+  demoPassword: "admin123",
+};

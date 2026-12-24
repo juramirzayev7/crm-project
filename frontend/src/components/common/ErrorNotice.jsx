@@ -1,8 +1,8 @@
-import { LuCircleAlert } from 'react-icons/lu'
+import { LuCircleAlert } from "react-icons/lu";
 
 /** API yoki validatsiya xatosini ko'rsatadi. */
-export default function ErrorNotice({ message, className = '' }) {
-  if (!message) return null
+export default function ErrorNotice({ message, className = "" }) {
+  if (!message) return null;
 
   return (
     <div
@@ -12,5 +12,5 @@ export default function ErrorNotice({ message, className = '' }) {
       <LuCircleAlert className="mt-px size-3.5 shrink-0" />
       <span className="min-w-0 break-words">{message}</span>
     </div>
-  )
+  );
 }

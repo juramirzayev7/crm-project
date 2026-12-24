@@ -1,91 +1,93 @@
-import { useEffect, useState } from 'react'
-import { LuCalendarCheck, LuPencil, LuPlus, LuTrash2 } from 'react-icons/lu'
-import ConfirmDeleteModal from '../components/common/ConfirmDeleteModal'
-import DataTable from '../components/common/DataTable'
-import ErrorNotice from '../components/common/ErrorNotice'
-import FormField from '../components/common/FormField'
-import Modal from '../components/common/Modal'
-import PageHeader from '../components/common/PageHeader'
-import SearchInput from '../components/common/SearchInput'
-import Select from '../components/common/Select'
-import StatusBadge from '../components/common/StatusBadge'
-import useDebounce from '../hooks/useDebounce'
-import useList from '../hooks/useList'
-import { getErrorMessage } from '../services/api'
-import * as attendanceService from '../services/attendanceService'
-import * as groupService from '../services/groupService'
-import * as studentService from '../services/studentService'
-import { formatShortDate } from '../utils/format'
+import { useEffect, useState } from "react";
+import { LuCalendarCheck, LuPencil, LuPlus, LuTrash2 } from "react-icons/lu";
+import ConfirmDeleteModal from "../components/common/ConfirmDeleteModal";
+import DataTable from "../components/common/DataTable";
+import ErrorNotice from "../components/common/ErrorNotice";
+import FormField from "../components/common/FormField";
+import Modal from "../components/common/Modal";
+import PageHeader from "../components/common/PageHeader";
+import SearchInput from "../components/common/SearchInput";
+import Select from "../components/common/Select";
+import StatusBadge from "../components/common/StatusBadge";
+import useDebounce from "../hooks/useDebounce";
+import useList from "../hooks/useList";
+import { getErrorMessage } from "../services/api";
+import * as attendanceService from "../services/attendanceService";
+import * as groupService from "../services/groupService";
+import * as studentService from "../services/studentService";
+import { formatShortDate } from "../utils/format";
 
-const emptyForm = { student_id: '', group_id: '', date: '', status: 'Keldi' }
-const STATUSES = ['Keldi', 'Kelmadi', 'Kechikdi', 'Sababli']
+const emptyForm = { student_id: "", group_id: "", date: "", status: "Keldi" };
+const STATUSES = ["Keldi", "Kelmadi", "Kechikdi", "Sababli"];
 
 export default function Attendances() {
-  const [search, setSearch] = useState('')
-  const debouncedSearch = useDebounce(search)
-  const [statusFilter, setStatusFilter] = useState('all')
-  const [groupFilter, setGroupFilter] = useState('all')
-  const [dateFilter, setDateFilter] = useState('')
+  const [search, setSearch] = useState("");
+  const debouncedSearch = useDebounce(search);
+  const [statusFilter, setStatusFilter] = useState("all");
+  const [groupFilter, setGroupFilter] = useState("all");
+  const [dateFilter, setDateFilter] = useState("");
 
   const { rows, loading, error, reload } = useList(attendanceService, {
     search: debouncedSearch,
     status: statusFilter,
     group_id: groupFilter,
     date: dateFilter,
-  })
+  });
 
-  const [students, setStudents] = useState([])
-  const [groups, setGroups] = useState([])
-  const [actionError, setActionError] = useState('')
-  const [modalOpen, setModalOpen] = useState(false)
-  const [editing, setEditing] = useState(null)
-  const [form, setForm] = useState(emptyForm)
-  const [formError, setFormError] = useState('')
-  const [saving, setSaving] = useState(false)
-  const [deleteTarget, setDeleteTarget] = useState(null)
-  const [deleting, setDeleting] = useState(false)
+  const [students, setStudents] = useState([]);
+  const [groups, setGroups] = useState([]);
+  const [actionError, setActionError] = useState("");
+  const [modalOpen, setModalOpen] = useState(false);
+  const [editing, setEditing] = useState(null);
+  const [form, setForm] = useState(emptyForm);
+  const [formError, setFormError] = useState("");
+  const [saving, setSaving] = useState(false);
+  const [deleteTarget, setDeleteTarget] = useState(null);
+  const [deleting, setDeleting] = useState(false);
 
   useEffect(() => {
     studentService
       .getAll()
       .then(setStudents)
-      .catch(() => setStudents([]))
+      .catch(() => setStudents([]));
     groupService
       .getAll()
       .then(setGroups)
-      .catch(() => setGroups([]))
-  }, [])
+      .catch(() => setGroups([]));
+  }, []);
 
   const openCreate = () => {
-    setEditing(null)
-    setForm(emptyForm)
-    setFormError('')
-    setModalOpen(true)
-  }
+    setEditing(null);
+    setForm(emptyForm);
+    setFormError("");
+    setModalOpen(true);
+  };
 
   const openEdit = (row) => {
-    setEditing(row)
+    setEditing(row);
     setForm({
-      student_id: row.student_id ?? '',
-      group_id: row.group_id ?? '',
-      date: row.date ?? '',
-      status: row.status ?? 'Keldi',
-    })
-    setFormError('')
-    setModalOpen(true)
-  }
+      student_id: row.student_id ?? "",
+      group_id: row.group_id ?? "",
+      date: row.date ?? "",
+      status: row.status ?? "Keldi",
+    });
+    setFormError("");
+    setModalOpen(true);
+  };
 
   const handleChange = (event) => {
-    const { name, value } = event.target
-    setForm((prev) => ({ ...prev, [name]: value }))
-  }
+    const { name, value } = event.target;
+    setForm((prev) => ({ ...prev, [name]: value }));
+  };
 
   const handleSubmit = async (event) => {
-    event.preventDefault()
+    event.preventDefault();
 
     if (!form.student_id || !form.group_id || !form.date) {
-      setFormError("Majburiy maydonlarni to'ldiring: student_id, group_id, date.")
-      return
+      setFormError(
+        "Majburiy maydonlarni to'ldiring: student_id, group_id, date.",
+      );
+      return;
     }
 
     const payload = {
@@ -93,77 +95,85 @@ export default function Attendances() {
       group_id: Number(form.group_id),
       date: form.date,
       status: form.status,
-    }
+    };
 
-    setSaving(true)
-    setFormError('')
+    setSaving(true);
+    setFormError("");
 
     try {
-      if (editing) await attendanceService.update(editing.id, payload)
-      else await attendanceService.create(payload)
+      if (editing) await attendanceService.update(editing.id, payload);
+      else await attendanceService.create(payload);
 
-      setModalOpen(false)
-      await reload()
+      setModalOpen(false);
+      await reload();
     } catch (err) {
-      setFormError(getErrorMessage(err))
+      setFormError(getErrorMessage(err));
     } finally {
-      setSaving(false)
+      setSaving(false);
     }
-  }
+  };
 
   const handleDelete = async () => {
-    setDeleting(true)
-    setActionError('')
+    setDeleting(true);
+    setActionError("");
 
     try {
-      await attendanceService.remove(deleteTarget.id)
-      setDeleteTarget(null)
-      await reload()
+      await attendanceService.remove(deleteTarget.id);
+      setDeleteTarget(null);
+      await reload();
     } catch (err) {
-      setActionError(getErrorMessage(err))
+      setActionError(getErrorMessage(err));
     } finally {
-      setDeleting(false)
+      setDeleting(false);
     }
-  }
+  };
 
   const columns = [
-    { key: 'id', header: 'id', width: 64 },
+    { key: "id", header: "id", width: 64 },
     {
-      key: 'student_id',
-      header: 'student_id',
+      key: "student_id",
+      header: "student_id",
       render: (row) => (
         <div>
-          <p className="font-medium text-ink">{row.student?.full_name ?? '—'}</p>
-          <p className="mt-0.5 text-[11.5px] text-muted">ID: {row.student_id ?? '—'}</p>
+          <p className="font-medium text-ink">
+            {row.student?.full_name ?? "—"}
+          </p>
+          <p className="mt-0.5 text-[11.5px] text-muted">
+            ID: {row.student_id ?? "—"}
+          </p>
         </div>
       ),
     },
     {
-      key: 'group_id',
-      header: 'group_id',
+      key: "group_id",
+      header: "group_id",
       render: (row) => (
         <div>
-          <p className="text-ink">{row.group?.name ?? '—'}</p>
-          <p className="mt-0.5 text-[11.5px] text-muted">ID: {row.group_id ?? '—'}</p>
+          <p className="text-ink">{row.group?.name ?? "—"}</p>
+          <p className="mt-0.5 text-[11.5px] text-muted">
+            ID: {row.group_id ?? "—"}
+          </p>
         </div>
       ),
     },
     {
-      key: 'date',
-      header: 'date',
+      key: "date",
+      header: "date",
       render: (row) => (
-        <span className="whitespace-nowrap text-muted">{formatShortDate(row.date)}</span>
+        <span className="whitespace-nowrap text-muted">
+          {formatShortDate(row.date)}
+        </span>
       ),
     },
     {
-      key: 'status',
-      header: 'status',
+      key: "status",
+      header: "status",
       render: (row) => <StatusBadge status={row.status} />,
     },
     {
-      key: 'actions',
-      header: '',
-      align: 'right',
+      key: "actions",
+      header: "",
+      align: "right",
       render: (row) => (
         <div className="flex justify-end gap-1">
           <button
@@ -187,7 +197,7 @@ export default function Attendances() {
         </div>
       ),
     },
-  ]
+  ];
 
   return (
     <>
@@ -248,7 +258,9 @@ export default function Attendances() {
         />
       </div>
 
-      {actionError ? <ErrorNotice message={actionError} className="mb-4" /> : null}
+      {actionError ? (
+        <ErrorNotice message={actionError} className="mb-4" />
+      ) : null}
       {error ? <ErrorNotice message={error} className="mb-4" /> : null}
 
       <DataTable
@@ -268,14 +280,16 @@ export default function Attendances() {
           </button>
         }
         footer={
-          <span className="text-[11.5px] text-muted">Jami: {rows.length} ta yozuv</span>
+          <span className="text-[11.5px] text-muted">
+            Jami: {rows.length} ta yozuv
+          </span>
         }
       />
 
       <Modal
         open={modalOpen}
         onClose={() => setModalOpen(false)}
-        title={editing ? 'Davomatni tahrirlash' : "Yangi davomat qo'shish"}
+        title={editing ? "Davomatni tahrirlash" : "Yangi davomat qo'shish"}
         description="Bu maydonlar backend 2 dagi attendances modeliga yuboriladi."
         footer={
           <>
@@ -292,14 +306,24 @@ export default function Attendances() {
               disabled={saving}
               className="inline-flex h-9 items-center justify-center rounded-lg bg-brand px-3.5 text-[13px] font-medium text-white transition hover:bg-brand-dark disabled:opacity-70"
             >
-              {saving ? 'Saqlanmoqda...' : 'Saqlash'}
+              {saving ? "Saqlanmoqda..." : "Saqlash"}
             </button>
           </>
         }
       >
-        <form id="attendance-form" onSubmit={handleSubmit} className="space-y-4" noValidate>
+        <form
+          id="attendance-form"
+          onSubmit={handleSubmit}
+          className="space-y-4"
+          noValidate
+        >
           <div className="grid gap-4 sm:grid-cols-2">
-            <FormField label="O'quvchi" htmlFor="student_id" required hint="student_id">
+            <FormField
+              label="O'quvchi"
+              htmlFor="student_id"
+              required
+              hint="student_id"
+            >
               <Select
                 id="student_id"
                 name="student_id"
@@ -315,7 +339,12 @@ export default function Attendances() {
                 ))}
               </Select>
             </FormField>
-            <FormField label="Guruh" htmlFor="group_id" required hint="group_id">
+            <FormField
+              label="Guruh"
+              htmlFor="group_id"
+              required
+              hint="group_id"
+            >
               <Select
                 id="group_id"
                 name="group_id"
@@ -362,7 +391,8 @@ export default function Attendances() {
 
           {students.length === 0 || groups.length === 0 ? (
             <p className="text-[11.5px] leading-5 text-muted">
-              Davomat qo'shishdan oldin kamida bitta o'quvchi va bitta guruh yarating.
+              Davomat qo'shishdan oldin kamida bitta o'quvchi va bitta guruh
+              yarating.
             </p>
           ) : null}
         </form>
@@ -373,10 +403,14 @@ export default function Attendances() {
         onClose={() => setDeleteTarget(null)}
         onConfirm={handleDelete}
         loading={deleting}
-        name={deleteTarget ? `${deleteTarget.student?.full_name ?? "O'quvchi"} — ${formatShortDate(deleteTarget.date)}` : ''}
+        name={
+          deleteTarget
+            ? `${deleteTarget.student?.full_name ?? "O'quvchi"} — ${formatShortDate(deleteTarget.date)}`
+            : ""
+        }
         title="Davomatni o'chirish"
         description="Davomat yozuvi o'chiriladi."
       />
     </>
-  )
+  );
 }

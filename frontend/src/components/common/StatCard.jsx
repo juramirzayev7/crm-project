@@ -1,8 +1,8 @@
-import { LuArrowDownRight, LuArrowUpRight } from 'react-icons/lu'
+import { LuArrowDownRight, LuArrowUpRight } from "react-icons/lu";
 
 /** Dashboard statistik kartochkasi. */
 export default function StatCard({ label, value, icon: Icon, hint, trend }) {
-  const positive = trend?.positive ?? true
+  const positive = trend?.positive ?? true;
 
   return (
     <div className="rounded-xl border border-line bg-surface p-4 transition hover:border-line-strong/70 sm:p-5">
@@ -23,7 +23,7 @@ export default function StatCard({ label, value, icon: Icon, hint, trend }) {
         {trend ? (
           <span
             className={`inline-flex items-center gap-0.5 text-[11.5px] font-medium ${
-              positive ? 'text-emerald-600' : 'text-rose-600'
+              positive ? "text-emerald-600" : "text-rose-600"
             }`}
           >
             {positive ? (
@@ -37,5 +37,5 @@ export default function StatCard({ label, value, icon: Icon, hint, trend }) {
         {hint ? <span className="text-[11.5px] text-muted">{hint}</span> : null}
       </div>
     </div>
-  )
+  );
 }

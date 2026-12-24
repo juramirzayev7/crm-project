@@ -5,7 +5,7 @@ export default function FormField({
   required = false,
   hint,
   error,
-  className = '',
+  className = "",
   children,
 }) {
   return (
@@ -28,5 +28,5 @@ export default function FormField({
         <p className="mt-1 text-[11.5px] text-muted">{hint}</p>
       ) : null}
     </div>
-  )
+  );
 }

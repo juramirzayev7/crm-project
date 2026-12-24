@@ -7,7 +7,6 @@ const include = [
   { model: Group, as: "group" },
 ];
 
-
 exports.createAttendance = async (req, res) => {
   const { error } = validateAttendance(req.body);
   if (error) return res.status(400).json({ error: error.details[0].message });
