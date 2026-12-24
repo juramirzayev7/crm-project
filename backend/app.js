@@ -34,6 +34,24 @@ app.get("/", (req, res) => {
   res.send("Backend Vercel-da muvaffaqiyatli ishlamoqda!");
 });
 
+// /api manziliga kirganda xato o'rniga status va endpointlar ro'yxatini ko'rsatish uchun
+app.get("/api", (req, res) => {
+  res.json({
+    status: "ok",
+    message: "CRM API muvaffaqiyatli ishlamoqda!",
+    endpoints: [
+      "/api/auth",
+      "/api/courses",
+      "/api/teachers",
+      "/api/groups",
+      "/api/students",
+      "/api/leads",
+      "/api/attendance",
+      "/api/payments",
+    ],
+  });
+});
+
 // Bazani ulash va birinchi marta jadvallarni/adminni yaratish (Vercel Serverless uchun xavfsiz usul)
 let isInitialized = false;
 async function initDatabase() {
