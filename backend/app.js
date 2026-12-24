@@ -21,11 +21,17 @@ const app = express();
 app.use(express.json());
 app.use(
   cors({
-    origin: ["http://localhost:5173", "http://127.0.0.1:5173"],
+    origin: true, // Localhost va Vercel frontend linklaridan keladigan so'rovlarga ruxsat beradi
     methods: ["GET", "POST", "PUT", "DELETE", "OPTIONS"],
     allowedHeaders: ["Content-Type", "Authorization"],
+    credentials: true,
   }),
 );
+
+// Vercel linkiga kirganda backend ishlayotganini tekshirish uchun
+app.get("/", (req, res) => {
+  res.send("Backend Vercel-da muvaffaqiyatli ishlamoqda!");
+});
 
 // Routes
 app.use("/api", courseRoutes);
@@ -39,11 +45,38 @@ app.use("/api", authRoutes);
 
 setupSwagger(app);
 
-const PORT = Number(process.env.PORT) || 3333;
+// Bazani ulash va birinchi marta jadvallarni/adminni yaratish (Vercel Serverless uchun xavfsiz usul)
+let isInitialized = false;
+async function initDatabase() {
+  if (!isInitialized) {
+    await sequelize.sync(); // { alter: true } o'rniga oddiy sync() ishlatildi (Vercel timeout bo'lmasligi uchun)
+    await seedAdmin();
+    isInitialized = true;
+  }
+}
 
-sequelize.sync({ alter: true }).then(async () => {
-  await seedAdmin();
-  app.listen(PORT, () => {
-    console.log(`Server is running on port ${PORT}`);
-  });
+// Vercel-da har bir so'rovdan oldin baza ulanganini tekshirish
+app.use(async (req, res, next) => {
+  try {
+    await initDatabase();
+    next();
+  } catch (err) {
+    console.error("Database ulanish xatosi:", err);
+    res
+      .status(500)
+      .json({ message: "Database connection error", error: err.message });
+  }
 });
+
+// Lokal kompyuterda o'zingiz ishga tushirganingizda (npm start / nodemon) ishlaydi
+if (process.env.NODE_ENV !== "production") {
+  const PORT = Number(process.env.PORT) || 3333;
+  initDatabase().then(() => {
+    app.listen(PORT, () => {
+      console.log(`Server is running on port ${PORT}`);
+    });
+  });
+}
+
+// Vercel backendni ishga tushirishi uchun asosiy eksport
+module.exports = app;
