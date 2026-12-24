@@ -5,7 +5,7 @@ import axios from "axios";
  * Manzilni `.env` dagi VITE_API_URL orqali o'zgartirish mumkin.
  */
 const api = axios.create({
-  baseURL: import.meta.env.VITE_API_URL || "https://vercel.app",
+  baseURL: "https://vercel.app",
   timeout: 15000,
   headers: { "Content-Type": "application/json" },
 });
@@ -19,7 +19,7 @@ export const getErrorMessage = (error) => {
   if (data?.errors?.[0]?.message) return data.errors[0].message;
   if (data?.message) return data.message;
   if (error?.code === "ERR_NETWORK") {
-    return "Serverga ulanib bo'lmadi. backend 2 ishga tushganini tekshiring (http://localhost:3333).";
+    return "Serverga ulanib bo'lmadi. Backend serverini tekshiring.";
   }
   if (error?.code === "ECONNABORTED")
     return "Server javobi juda kechikdi. Qayta urinib ko'ring.";
